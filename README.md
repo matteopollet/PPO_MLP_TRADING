@@ -52,15 +52,24 @@ PPO_MLP_TRADING/
 
 - [x] Données : 10 ETFs + macro FRED, features causales, snapshot hors-ligne (`src/data/dataset.py`)
 - [x] `PortfolioTradingEnv` + tests (`src/envs/portfolio_env.py`, `tests/`)
-- [x] Métriques, 6 baselines, graphiques (`src/eval/`)
-- [x] PPO-MLP multi-seeds (`experiments/exp1_ppo_mlp.py`) + notebook de démo
-- [ ] Exp. 2 : récompense / contrôle du turnover (PPO sur-trade : ~166x/an en val)
-- [ ] Exp. 3–6
+- [x] Métriques (dont DSR), 8 baselines (dont Markowitz Ledoit-Wolf et aléatoire 20 seeds), graphiques (`src/eval/`)
+- [x] **Phase 2 terminée** : Exp. 2 à 6 (hors extension news), évaluation finale sur le test, notebook de démo
+- [ ] Phase 1 (MVP mono-actif `Gym-Trading-Env`), sautée car l'env multi-actifs était prêt
+- [ ] Phase 3 : extension news (FinBERT), Exp. 6c
+
+**Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md)**
 
 ```bash
-.venv/bin/python -m pytest -q tests                                  # tests
-.venv/bin/python -m experiments.exp1_ppo_mlp --seeds 5 --split val   # Exp. 1
+.venv/bin/python -m pytest -q tests                      # 24 tests
+.venv/bin/python -m experiments.exp2_rewards [--round2]  # Exp. 2 (val)
+.venv/bin/python -m experiments.exp3_algos               # Exp. 3 (val)
+.venv/bin/python -m experiments.exp4_architectures       # Exp. 4 (val)
+.venv/bin/python -m experiments.exp5_hybrid              # Exp. 5 (val)
+.venv/bin/python -m experiments.final_test               # config retenue sur val + test
+.venv/bin/python -m experiments.exp6_robustness          # Exp. 6 a (frais) + b (walk-forward)
 ```
+Chaque script lance 5 seeds en parallèle (1 process par run) et écrit `experiments/results/<exp>/`.
+Durées indicatives (12 cœurs) : Exp. 2 ≈ 3 min/tour, Exp. 3 et 4 ≈ 13 min (LSTM), Exp. 5 ≈ 1 min, final < 1 min, Exp. 6 ≈ 3 min.
 
 ## Démarrage rapide
 
