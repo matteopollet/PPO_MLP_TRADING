@@ -1,0 +1,95 @@
+"""Construction du dataset (prix ajustés + macro FRED + features causales) avec snapshot hors-ligne."""
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+TICKERS = ["SPY", "QQQ", "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "TLT", "GLD"]
+FRED_SERIES = ["VIXCLS", "DGS3MO", "T10Y2Y"]
+SNAPSHOT = Path(__file__).resolve().parents[2] / "data" / "snapshot" / "market.csv.gz"
+Z_WIN = 252
+
+
+def _download(start, end):
+    import yfinance as yf
+
+    px = yf.download(TICKERS, start=start, end=end, auto_adjust=True, progress=False)
+    raw = pd.concat({"open": px["Open"][TICKERS], "close": px["Close"][TICKERS]}, axis=1).dropna()
+    raw.columns = [f"{f}_{t}" for f, t in raw.columns]
+    for sid in FRED_SERIES:
+        s = pd.read_csv(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}",
+                        index_col=0, parse_dates=True, na_values=".").iloc[:, 0]
+        # ffill sur l'union des dates puis réalignement sur les jours de bourse
+        raw[sid] = s.reindex(s.index.union(raw.index)).ffill().reindex(raw.index)
+    raw.index.name = "date"
+    return raw
+
+
+def _zscore(x):
+    m, s = x.rolling(Z_WIN).mean(), x.rolling(Z_WIN).std()
+    return (x - m) / s.replace(0, np.nan)
+
+
+def _rsi(close, n=14):
+    d = close.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    return 100 - 100 / (1 + up / dn)
+
+
+def build_dataset(start="2010-01-01", end=None, refresh=False) -> dict:
+    if refresh or not SNAPSHOT.exists():
+        SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
+        _download(start, end).to_csv(SNAPSHOT, float_format="%.6g", compression="gzip")
+    # on relit toujours le snapshot pour que online/offline donnent exactement les mêmes chiffres
+    raw = pd.read_csv(SNAPSHOT, index_col=0, parse_dates=True).loc[start:end]
+
+    opn = raw[[f"open_{t}" for t in TICKERS]].set_axis(TICKERS, axis=1)
+    close = raw[[f"close_{t}" for t in TICKERS]].set_axis(TICKERS, axis=1)
+    # décalage d'1 jour : on n'utilise que des valeurs FRED publiées au plus tard à t-1 (conservateur)
+    macro = raw[FRED_SERIES].shift(1)
+
+    feats = {}
+    lc = np.log(close)
+    r1 = lc.diff()
+    for t in TICKERS:
+        cols = {
+            "ret1": r1[t], "ret5": lc[t].diff(5), "ret20": lc[t].diff(20), "ret60": lc[t].diff(60),
+            "vol20": r1[t].rolling(20).std(), "sma50": close[t] / close[t].rolling(50).mean() - 1,
+        }
+        for k, v in cols.items():
+            feats[f"{t}_{k}"] = _zscore(v)
+        feats[f"{t}_rsi14"] = (_rsi(close[t]) - 50) / 50 * 3  # ~[-3,3], déjà borné, pas de z-score
+    vix = np.log(macro["VIXCLS"])
+    feats["vix_z"] = _zscore(vix)
+    feats["vix_chg5"] = _zscore(vix.diff(5))
+    feats["t10y2y"] = macro["T10Y2Y"]  # niveau en %, déjà d'ordre 1
+    feats["dgs3mo"] = macro["DGS3MO"] / 2  # constante fixe, pas de stat plein-échantillon
+
+    f = pd.DataFrame(feats).clip(-5, 5)
+    rf = macro["DGS3MO"] / 100 / 252
+    ok = f.notna().all(axis=1) & rf.notna() & opn.notna().all(axis=1) & close.notna().all(axis=1)
+
+    return {
+        "dates": raw.index[ok],
+        "tickers": list(TICKERS),
+        "open": opn[ok].to_numpy(np.float32),
+        "close": close[ok].to_numpy(np.float32),
+        "rf": rf[ok].to_numpy(np.float32),
+        "features": f[ok].to_numpy(np.float32),
+        "feature_names": list(f.columns),
+    }
+
+
+if __name__ == "__main__":
+    import sys
+
+    d = build_dataset(refresh="--refresh" in sys.argv)
+    T, N, F = len(d["dates"]), len(d["tickers"]), len(d["feature_names"])
+    assert d["open"].shape == d["close"].shape == (T, N)
+    assert d["rf"].shape == (T,) and d["features"].shape == (T, F)
+    for k in ("open", "close", "rf", "features"):
+        assert np.isfinite(d[k]).all(), k
+    assert (d["close"] > 0).all() and d["dates"].is_monotonic_increasing
+    print(f"T={T} N={N} F={F}  {d['dates'][0].date()} -> {d['dates'][-1].date()}")
+    print(f"snapshot: {SNAPSHOT} ({SNAPSHOT.stat().st_size / 1e6:.2f} MB)")

@@ -18,6 +18,7 @@ python-dotenv>=1.0.0
 alpaca-py>=0.28.0
 fredapi>=0.5.2
 requests>=2.31.0
+yfinance>=0.2.40
 
 # Evaluation, Baselines & Visualization
 vectorbt>=1.0.0
