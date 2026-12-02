@@ -55,27 +55,34 @@ def _job(exp, name, cfg, seed, splits):
 
 
 def baseline_rows(splits, fee=0.001):
-    from src.eval.baselines import BASELINES, run_policy
+    """splits : noms de SPLITS ou périodes (date_debut, date_fin) (walk-forward)."""
+    from src.eval.baselines import BASELINES, RANDOM_NAME, run_policy, run_random_baseline
     from src.eval.metrics import compute_metrics
     from src.train import make_env
     ds = load_ds()
     res = {s: ([], {}) for s in splits}
     for split in splits:
+        env_fn = lambda: make_env(ds, *((None, split) if isinstance(split, tuple) else (split,)), fee=fee)
         for name, factory in BASELINES.items():
-            o = run_policy(make_env(ds, split, fee=fee), factory(ds["close"], ds["tickers"]))
+            o = run_policy(env_fn(), factory(ds["close"], ds["tickers"]))
             res[split][0].append({"config": name, "seed": -1, **compute_metrics(o["values"], ds["rf"][o["t"]], o["turnover"])})
             res[split][1][name] = o
+        m, o = run_random_baseline(env_fn)
+        res[split][0].append({"config": RANDOM_NAME, "seed": -1, **m})
+        res[split][1][RANDOM_NAME] = o
     return res
 
 
-def run_configs(exp, configs, seeds=5, splits=("val",), n_jobs=None, baselines=True):
+def run_configs(exp, configs, seeds=5, splits=("val",), n_jobs=None, baselines=True, fee=0.001):
+    """fee : frais appliqués aux baselines (ceux des agents viennent de cfg["env_kwargs"]).
+    exp peut être un chemin absolu (sorties et checkpoints y sont alors écrits)."""
     out_dir = RESULTS / exp
     out_dir.mkdir(parents=True, exist_ok=True)
     n_jobs = n_jobs or max(1, (os.cpu_count() or 2) - 2)
     jobs = [(exp, n, c, s, splits) for n, c in configs.items() for s in range(seeds)]
     with ProcessPoolExecutor(n_jobs, mp_context=get_context("spawn"), initializer=_init) as pool:
         results = list(pool.map(_job, *zip(*jobs)))
-    base = baseline_rows(splits) if baselines else {s: ([], {}) for s in splits}
+    base = baseline_rows(splits, fee) if baselines else {s: ([], {}) for s in splits}
     frames = {}
     for split in splits:
         rows = base[split][0] + [r[split][0] for r in results]
