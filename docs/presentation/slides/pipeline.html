@@ -1,0 +1,18 @@
+<section id="pipeline">
+<p class="eyebrow">L’architecture</p>
+<h2>Une chaîne en cinq étapes, chacune testée séparément</h2>
+<div style="display:flex; align-items:stretch; margin-top:40px">
+<div class="box in" style="--i:0; flex:1"><h3>Données</h3><p>Prix OHLCV, macro FRED, instantané hors-ligne</p></div>
+<x-connector style="width:56px; color:#7F5A1C; border-width:3px"></x-connector>
+<div class="box in" style="--i:1; flex:1"><h3>Features</h3><p>Z-score glissant 252 j, causal, borné à ±4</p></div>
+<x-connector style="width:56px; color:#7F5A1C; border-width:3px"></x-connector>
+<div class="box key in" style="--i:2; flex:1.1"><h3>Simulateur</h3><p>Gymnasium, exécution au lendemain, frais 10 bps</p></div>
+<x-connector style="width:56px; color:#7F5A1C; border-width:3px"></x-connector>
+<div class="box in" style="--i:3; flex:1"><h3>Agent</h3><p>PPO (Stable-Baselines3), réseau MLP</p></div>
+<x-connector style="width:56px; color:#7F5A1C; border-width:3px"></x-connector>
+<div class="box in" style="--i:4; flex:1"><h3>Évaluation</h3><p>8 baselines, 5 seeds, Sharpe dégonflé</p></div>
+</div>
+<p class="lead in" style="--i:5; margin-top:72px">Les baselines tournent <span class="em">dans le même simulateur</span> que l’agent&#160;: mêmes frais, même calendrier d’exécution. C’est ce qui rend la comparaison honnête.</p>
+<div class="foot"><p>Allocation de portefeuille par RL</p><p class="num"></p></div>
+<aside>Le code est organisé en modules indépendants dans src : données, environnement, modèles, évaluation, avec 24 tests automatisés. Le point clé est le simulateur, au centre : c’est lui qui décide si les résultats veulent dire quelque chose. Un détail qui a compté : au départ, les baselines « acheter et conserver » payaient des frais chaque jour à cause de la dérive des poids. On a corrigé pour qu’une absence d’ordre ne coûte rien.</aside>
+</section>

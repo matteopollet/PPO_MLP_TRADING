@@ -1,0 +1,7 @@
+<section id="choc" class="dark" style="justify-content:center">
+<p class="eyebrow in" style="--i:0">Premier résultat</p>
+<p class="big gold in" style="--i:1; font-size:240px">166</p>
+<p class="in" style="--i:2; font-size:44px; color:#F5F2EA; font-family:'EB Garamond', Georgia, serif; max-width:1400px">fois par an, l’agent renouvelle tout son portefeuille. Les frais effacent tout&#160;: Sharpe de 0,34 en validation, contre 1,18 pour une simple répartition égale.</p>
+<div class="foot"><p>Allocation de portefeuille par RL</p><p class="num"></p></div>
+<aside>Voici le premier vrai résultat, et il est mauvais. Le PPO de départ échange l’équivalent de son portefeuille entier 166 fois par an. Avec 10 points de base par échange, c’est une hémorragie. Indice révélateur : un PPO presque pas entraîné, 4 000 pas, restait proche du 1/N avec un Sharpe de 0,95, et plus on l’entraînait, plus il se dégradait. Il apprenait à réagir au bruit.</aside>
+</section>
