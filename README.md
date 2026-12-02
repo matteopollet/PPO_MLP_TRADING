@@ -57,7 +57,7 @@ PPO_MLP_TRADING/
 - [ ] Phase 1 (MVP mono-actif `Gym-Trading-Env`), sautée car l'env multi-actifs était prêt
 - [ ] Phase 3 : extension news (FinBERT), Exp. 6c
 
-**Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md)**
+**Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md) · Chronologie et décisions : [docs/journal.md](docs/journal.md)**
 
 ```bash
 .venv/bin/python -m pytest -q tests                      # 24 tests
