@@ -41,11 +41,6 @@ def train_agent(ds, algo="PPO", seed=0, timesteps=200_000, env_kwargs=None, poli
     return model.learn(timesteps)
 
 
-def train_ppo(ds, seed=0, timesteps=200_000, reward="log", dd_lambda=0.0, fee=0.001, verbose=0, **env_kwargs):
-    return train_agent(ds, "PPO", seed, timesteps, dict(reward=reward, dd_lambda=dd_lambda, fee=fee, **env_kwargs),
-                       verbose=verbose)
-
-
 def run_agent(model, env):
     """Rollout déterministe sur toute la période de l'env ; même format que baselines.run_policy."""
     obs, _ = env.reset()
