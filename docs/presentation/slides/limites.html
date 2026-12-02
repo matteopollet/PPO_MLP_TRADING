@@ -1,0 +1,20 @@
+<section id="limites" class="alt">
+<p class="eyebrow">Recul critique</p>
+<h2>Limites, et ce que nous n’avons pas fait</h2>
+<div class="row" style="gap:96px">
+<div class="col">
+<h3>Limites</h3>
+<div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">Compromis central.</b> Un τ élevé stabilise l’agent mais borne son écart au 1/N.</p></div>
+<div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">Signal faible.</b> Nos features ne prédisent pas les rendements, quel que soit le modèle.</p></div>
+<div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">Hyperparamètres.</b> Taux d’apprentissage, γ et horizon non optimisés ; SAC a reçu moins de pas.</p></div>
+</div>
+<div class="col">
+<h3>Non réalisé</h3>
+<div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">Extension news (FinBERT).</b> Prévue en option, écartée faute de temps.</p></div>
+<div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">Ensemble d’agents</b> façon Yang et al. (2020).</p></div>
+<div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">MVP mono-actif.</b> Sauté, l’environnement multi-actifs étant prêt et testé dès le départ.</p></div>
+</div>
+</div>
+<div class="foot"><p>Allocation de portefeuille par RL</p><p class="num"></p></div>
+<aside>Le compromis central de notre approche : le softmax à haute température rend l’agent stable, mais l’empêche aussi de beaucoup s’écarter du 1/N. Il gagne en ne dégradant pas la diversification. Deuxième limite, plus fondamentale : nos variables d’entrée ne contiennent pas d’information sur les rendements futurs, LightGBM l’a montré. Aucune architecture ne peut inventer ce signal. Côté périmètre, l’extension news avec FinBERT était l’étape la plus prometteuse pour apporter ce signal, et c’est la suite naturelle du projet.</aside>
+</section>

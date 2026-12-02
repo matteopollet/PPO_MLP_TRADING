@@ -1,0 +1,12 @@
+<section id="protocole">
+<p class="eyebrow">Le protocole</p>
+<h2>Quatre règles pour ne pas se mentir</h2>
+<div class="grid4">
+<div class="card in" style="--i:0"><p class="big gold">5</p><h3>seeds</h3><p>par configuration. On rapporte moyenne et écart-type, jamais le meilleur run.</p></div>
+<div class="card in" style="--i:1"><p class="big gold">8</p><h3>baselines</h3><p>1/N, SPY, 60/40, momentum, parité de risque, Markowitz, aléatoire, cash.</p></div>
+<div class="card in" style="--i:2"><p class="big gold">16</p><h3>essais comptés</h3><p>Le Sharpe est « dégonflé » du nombre de configurations testées.</p></div>
+<div class="card in" style="--i:3"><p class="big gold">1</p><h3>seul passage</h3><p>sur le test. Aucune décision n’a été prise en le regardant.</p></div>
+</div>
+<div class="foot"><p>Allocation de portefeuille par RL</p><p class="num"></p></div>
+<aside>En apprentissage par renforcement, la variance entre seeds est énorme : un seul run ne prouve rien. On en fait cinq par configuration. On compare à huit stratégies de référence, de la plus naïve, le hasard, qui sert de contrôle du simulateur, à Markowitz. Et on utilise le Deflated Sharpe Ratio de Bailey et López de Prado : si on essaie seize configurations, la meilleure aura un bon Sharpe par chance. Le DSR corrige ce biais de sélection.</aside>
+</section>

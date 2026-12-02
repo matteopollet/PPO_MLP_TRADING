@@ -80,3 +80,7 @@ pip install -r requirements.txt
 cp .env.example .env
 # Renseigner vos clés gratuites Alpaca / FRED / Tiingo dans .env
 ```
+
+## Présentation finale
+
+Sources des 16 diapositives (HTML/CSS, notes orateur incluses) : [`docs/presentation/`](docs/presentation/).

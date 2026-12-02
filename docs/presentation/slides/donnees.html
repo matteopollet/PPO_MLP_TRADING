@@ -1,0 +1,27 @@
+<section id="donnees" class="alt">
+<p class="eyebrow">Les données</p>
+<h2>Dix ETF américains, du cash, et quinze ans d’historique</h2>
+<div class="row" style="gap:96px">
+<div class="col" style="flex:1.1">
+<p class="small" style="color:#7F5A1C; font-weight:600; margin-bottom:12px">Actions et secteurs</p>
+<p style="font-size:34px; color:#161B26">SPY · QQQ · XLK · XLF · XLE · XLV · XLI · XLP</p>
+<p class="small" style="color:#7F5A1C; font-weight:600; margin:32px 0 12px">Refuges</p>
+<p style="font-size:34px; color:#161B26">TLT (obligations 20 ans) · GLD (or) · Cash rémunéré</p>
+<p class="small" style="margin-top:40px">Prix Yahoo Finance et séries macro FRED (VIX, taux 3 mois, pente des taux). Un instantané versionné fige les chiffres.</p>
+</div>
+<div class="col" style="flex:1">
+<p class="small" style="color:#7F5A1C; font-weight:600; margin-bottom:24px">Découpage strictement chronologique</p>
+<div style="display:flex; height:72px">
+<div style="flex:7.8; background:#2F4A75; display:flex; align-items:center; padding-left:20px"><p class="small" style="color:#F5F2EA">Train</p></div>
+<div style="flex:3; background:#8A8F98; display:flex; align-items:center; padding-left:20px"><p class="small" style="color:#161B26">Val</p></div>
+<div style="flex:5; background:#7F5A1C; display:flex; align-items:center; padding-left:20px"><p class="small" style="color:#F5F2EA">Test</p></div>
+</div>
+<div style="display:flex; margin-top:12px">
+<p class="small" style="flex:7.8">2011 → 2018</p><p class="small" style="flex:3">2019–21</p><p class="small" style="flex:5">2022 → 2026</p>
+</div>
+<p class="small" style="margin-top:40px">La validation contient le krach COVID. Le test contient le marché baissier de 2022. Il n’est ouvert <span class="em">qu’une seule fois</span>, à la fin.</p>
+</div>
+</div>
+<div class="foot"><p>Allocation de portefeuille par RL</p><p class="num"></p></div>
+<aside>Des ETF plutôt que des actions individuelles : pas de biais de survie, et ils sont liquides. Les features sont des rendements, de la volatilité, RSI, MACD et des variables macro, toutes normalisées avec une fenêtre glissante de 252 jours qui ne regarde que le passé, et les séries FRED décalées d’un jour. Le prix de cette prudence : les données utiles commencent fin mars 2011. Le découpage est chronologique, jamais aléatoire. Toutes les décisions se prennent sur la validation ; le test reste sous scellés.</aside>
+</section>

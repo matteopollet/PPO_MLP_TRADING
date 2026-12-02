@@ -1,0 +1,35 @@
+<section id="robustesse" class="alt">
+<p class="eyebrow">Expérience 6 · Robustesse</p>
+<h2>Insensible aux frais, devant le 1/N 5 ans sur 8</h2>
+<div class="row" style="gap:96px">
+<div class="col" style="flex:0.8">
+<h3>Frais de 0 à 25 bps</h3>
+<p style="margin-bottom:32px">Sharpe sur le test, selon le coût de chaque échange.</p>
+<table style="font-size:28px">
+<tr><th style="text-align:left">Stratégie</th><th style="text-align:right">0 bps</th><th style="text-align:right">25 bps</th></tr>
+<tr class="hl"><td style="color:#7F5A1C">Agent PPO</td><td style="text-align:right; color:#7F5A1C">0,57</td><td style="text-align:right; color:#7F5A1C">0,55</td></tr>
+<tr><td>Momentum</td><td style="text-align:right">0,60</td><td style="text-align:right">0,51</td></tr>
+<tr><td>1/N</td><td style="text-align:right">0,53</td><td style="text-align:right">0,52</td></tr>
+<tr><td>Aléatoire</td><td style="text-align:right">0,45</td><td style="text-align:right">−3,87</td></tr>
+</table>
+<p class="small" style="margin-top:28px">L’effondrement de la politique aléatoire prouve que le simulateur facture bien les frais.</p>
+</div>
+<div class="col">
+<h3>Walk-forward annuel</h3>
+<p style="margin-bottom:20px">Réentraîné chaque année, testé l’année suivante.</p>
+<table style="font-size:26px">
+<tr><th style="text-align:left">Année</th><th style="text-align:right">Agent</th><th style="text-align:right">1/N</th><th style="text-align:right">Écart</th></tr>
+<tr><td>2019</td><td style="text-align:right">2,37</td><td style="text-align:right">2,41</td><td style="text-align:right">−0,04</td></tr>
+<tr><td>2020 · COVID</td><td style="text-align:right">0,72</td><td style="text-align:right">0,64</td><td style="text-align:right; color:#7F5A1C">+0,08</td></tr>
+<tr><td>2021</td><td style="text-align:right">2,08</td><td style="text-align:right">2,16</td><td style="text-align:right">−0,08</td></tr>
+<tr><td>2022 · baisse</td><td style="text-align:right">−0,51</td><td style="text-align:right">−0,53</td><td style="text-align:right; color:#7F5A1C">+0,02</td></tr>
+<tr><td>2023</td><td style="text-align:right">1,19</td><td style="text-align:right">1,11</td><td style="text-align:right; color:#7F5A1C">+0,08</td></tr>
+<tr><td>2024</td><td style="text-align:right">1,12</td><td style="text-align:right">1,15</td><td style="text-align:right">−0,03</td></tr>
+<tr><td>2025</td><td style="text-align:right">1,03</td><td style="text-align:right">0,99</td><td style="text-align:right; color:#7F5A1C">+0,04</td></tr>
+<tr><td>2026 · partielle</td><td style="text-align:right">0,65</td><td style="text-align:right">0,64</td><td style="text-align:right; color:#7F5A1C">+0,01</td></tr>
+</table>
+</div>
+</div>
+<div class="foot"><p>Sharpe annuel, frais de 10 bps sauf mention</p><p class="num"></p></div>
+<aside>Deux tests de robustesse. À gauche, on fait varier les frais : l’agent ne bouge presque pas, 0,57 à 0,55, parce qu’il trade très peu. Le momentum perd 0,09, et la politique aléatoire s’effondre, ce qui valide la comptabilité du simulateur. À droite, le walk-forward : on réentraîne chaque année sur tout le passé disponible et on teste l’année suivante. L’agent bat le 1/N cinq fois sur huit, y compris en 2020 et 2022, mais toujours de moins de 0,1 de Sharpe.</aside>
+</section>
