@@ -75,6 +75,39 @@ def risk_parity(close, tickers, win=60):
     return _monthly(target)
 
 
+def min_variance(close, tickers, win=252):
+    """Markowitz min-variance long-only : forme fermée w ∝ Σ⁻¹1 (Σ Ledoit-Wolf), poids négatifs mis à 0
+    puis renormalisés (approximation du vrai optimum sous contrainte long-only)."""
+    from sklearn.covariance import LedoitWolf
+    n = len(tickers)
+
+    def target(env):
+        t = env.t
+        if t < win:
+            return _alloc(n, range(n), 1 / n)
+        cov = LedoitWolf().fit(np.diff(np.log(close[t - win: t + 1]), axis=0)).covariance_
+        w = np.clip(np.linalg.solve(cov, np.ones(n)), 0, None)
+        return _alloc(n, range(n), w / w.sum())
+    return _monthly(target)
+
+
+def random_policy(seed=0):
+    """Poids cibles ~ Dirichlet(1) tirés chaque jour (sanity check du simulateur)."""
+    rng = np.random.default_rng(seed)
+    return lambda env: rng.dirichlet(np.ones(env.N + 1))
+
+
+def run_random_baseline(make_env_fn, n_seeds=20):
+    """Moyenne des métriques sur n_seeds politiques aléatoires ; courbe = médiane des valeurs."""
+    from .metrics import compute_metrics
+    runs = [run_policy(make_env_fn(), random_policy(s)) for s in range(n_seeds)]
+    env = make_env_fn()
+    ms = [compute_metrics(o["values"], env.rf[o["t"]], o["turnover"]) for o in runs]
+    out = {**runs[0], "values": np.median([o["values"] for o in runs], axis=0),
+           "turnover": np.mean([o["turnover"] for o in runs], axis=0)}
+    return {k: float(np.mean([m[k] for m in ms])) for k in ms[0]}, out
+
+
 BASELINES = {
     "Cash": cash,
     "Buy&Hold SPY": buy_hold_spy,
@@ -82,4 +115,6 @@ BASELINES = {
     "60/40 SPY/TLT": sixty_forty,
     "Momentum 12-1 top-3": momentum_12_1,
     "Risk parity inverse-vol 60j": risk_parity,
+    "Markowitz min-variance (Ledoit-Wolf)": min_variance,
 }
+RANDOM_NAME = "Aléatoire (moy. 20 seeds)"
