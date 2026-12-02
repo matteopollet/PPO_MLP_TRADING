@@ -48,6 +48,20 @@ PPO_MLP_TRADING/
 
 ---
 
+## État d'avancement
+
+- [x] Données : 10 ETFs + macro FRED, features causales, snapshot hors-ligne (`src/data/dataset.py`)
+- [x] `PortfolioTradingEnv` + tests (`src/envs/portfolio_env.py`, `tests/`)
+- [x] Métriques, 6 baselines, graphiques (`src/eval/`)
+- [x] PPO-MLP multi-seeds (`experiments/exp1_ppo_mlp.py`) + notebook de démo
+- [ ] Exp. 2 : récompense / contrôle du turnover (PPO sur-trade : ~166x/an en val)
+- [ ] Exp. 3–6
+
+```bash
+.venv/bin/python -m pytest -q tests                                  # tests
+.venv/bin/python -m experiments.exp1_ppo_mlp --seeds 5 --split val   # Exp. 1
+```
+
 ## Démarrage rapide
 
 ```bash

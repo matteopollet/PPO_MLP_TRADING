@@ -18,6 +18,7 @@ python-dotenv>=1.0.0
 alpaca-py>=0.28.0
 fredapi>=0.5.2
 requests>=2.31.0
+yfinance>=0.2.40
 
 # Evaluation, Baselines & Visualization
 vectorbt>=1.0.0
@@ -29,3 +30,4 @@ ipykernel>=6.29.0
 # Optional: Phase 3 News / Sentiment (FinBERT)
 # transformers>=4.40.0
 # datasets>=2.18.0
+pytest>=8.0
