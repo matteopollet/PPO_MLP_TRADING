@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & env
+.env
+.env.local
+
+# Data, models & experiment artifacts
+data/*.parquet
+data/*.csv
+data/*.pkl
+data/*.h5
+data/raw/
+data/processed/
+checkpoints/
+models/
+logs/
+runs/
+wandb/
+mlruns/
+*.zip
+*.pt
+*.pth
+
+# Notebooks & OS
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

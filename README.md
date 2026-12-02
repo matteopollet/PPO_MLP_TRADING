@@ -1,0 +1,54 @@
+# PPO_MLP_TRADING — Stock Trading par Reinforcement Learning
+
+Projet de groupe en IA : **allocation dynamique de portefeuille boursier par Reinforcement Learning profond (DRL) hybride et multimodal**.
+
+## Documentation du projet
+- **[Cadrage du projet (sujet, objectifs, données, métriques, expérimentations)](docs/cadrage_projet_trading_rl.md)**
+- **[Rapport complet de Deep Research (audité & vérifié)](docs/rapport_deep_research_trading_rl.md)**
+
+---
+
+## Vue d'ensemble
+
+| Axe | Choix retenu |
+| :--- | :--- |
+| **Environnement Phase 1 (MVP mono-actif)** | `Gym-Trading-Env` (`SPY`, actions discrètes position-cible `{-1, -0.5, 0, 0.5, 1}`) |
+| **Environnement Phase 2 (Multi-actifs)** | `PortfolioTradingEnv` custom (`gymnasium.Env`, NumPy `np.float32`, exécution `Open[t+1]` + gap overnight, drift exact, frais 10 bps, cash rémunéré au taux sans risque $r_f$, simplexe $\Delta^N$ via `Box(-1, 1)` + `softmax(action / tau)`) |
+| **Univers principal (zéro biais de survie)** | 10 ETFs US liquides (`SPY`, `QQQ`, `XLK`, `XLF`, `XLE`, `XLV`, `XLI`, `XLP`, `TLT`, `GLD`) + Cash |
+| **Sources de données gratuites** | **Alpaca Markets API** (OHLCV 2016–2026 + News Benzinga), **Tiingo / Stooq** (OHLCV 2010–2016), **FRED API** (VIX, `DGS3MO`, `FEDFUNDS`, `T10Y2Y`, `CPIAUCSL`), **FNSPID** + **`ProsusAI/finbert`** (extension news pré-calculée hors-ligne) |
+| **Algorithmes & Architectures** | `PPO`, `A2C`, `SAC`, `RecurrentPPO` (`MLP`, `1D-CNN causal dilaté`, `EIIE`, **Hybride `LightGBM` OOF $\to$ `PPO`**, *Gated Multimodal Fusion*) |
+| **Évaluation** | Split chronologique **Train 2010–2018 / Val 2019–2021 / Test 2022–2026** + Walk-Forward + **5 seeds min** + 6 baselines (`VectorBT`/NumPy) |
+| **Métriques (nettes de 10 bps, avec $r_f$)** | Sharpe, Sortino, Calmar, CAGR, Max Drawdown, Volatilité, Turnover, Deflated Sharpe Ratio (`DSR`) |
+
+---
+
+## Structure du dépôt
+
+```text
+PPO_MLP_TRADING/
+├── docs/
+│   ├── cadrage_projet_trading_rl.md          # Fiche de cadrage prête à présenter
+│   └── rapport_deep_research_trading_rl.md   # Deep Research complète + audit
+├── data/                                     # Données locales Parquet (ignorées par git)
+├── src/
+│   ├── data/                                 # Téléchargement (Alpaca/Tiingo/FRED/FNSPID) & features stationnaires
+│   ├── envs/                                 # Gym-Trading-Env wrapper & PortfolioTradingEnv custom NumPy
+│   ├── models/                               # Extracteurs PyTorch/SB3 (MLP, Causal 1D-CNN, EIIE, Gated Fusion) & LightGBM OOF
+│   └── eval/                                 # Métriques (Sharpe/Calmar/DSR), 6 baselines, Walk-Forward
+├── experiments/                              # Scripts d'entraînement & résultats (Exp. 1 à Exp. 6)
+├── .env.example                              # Template des clés API gratuites
+├── requirements.txt                          # Dépendances Python
+└── README.md
+```
+
+---
+
+## Démarrage rapide
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+# Renseigner vos clés gratuites Alpaca / FRED / Tiingo dans .env
+```
