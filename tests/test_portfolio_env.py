@@ -74,3 +74,26 @@ def test_weights_sum_to_one_and_history():
         n += 1
     assert n == 15 and len(env.history["value"]) == 16
     assert env.history["t"][-1] - env.history["t"][0] == 15
+
+
+def test_phase2_options():
+    o, c, rf, f = make_data()
+    for reward in ("excess_1n", "diffsr"):
+        check_env(PortfolioTradingEnv(o, c, rf, f, reward=reward))
+    # fenêtre : l'observation empile `window` jours, et le départ est décalé d'autant
+    env = PortfolioTradingEnv(o, c, rf, f, window=5)
+    obs, _ = env.reset()
+    assert obs.shape == (5 * f.shape[1] + c.shape[1] + 1,) and env.t == 4
+    check_env(env)
+    # bande de non-trading : une petite cible proche des poids actuels n'est pas exécutée
+    env = PortfolioTradingEnv(o, c, rf, f, trade_band=0.5)
+    env.reset()
+    w = np.zeros(c.shape[1] + 1); w[0] = 0.8; w[1] = 0.2
+    _, _, _, _, info = env.step_weights(w)
+    assert info["turnover"] == 0 and env.w[0] == 1
+    # pénalité de turnover : récompense = log-rendement - lambda * turnover
+    env = PortfolioTradingEnv(o, c, rf, f, turnover_penalty=0.01)
+    env.reset()
+    w = np.zeros(c.shape[1] + 1); w[1] = 1
+    _, r, _, _, info = env.step_weights(w)
+    assert np.isclose(r, np.log(info["value"]) - 0.01 * info["turnover"])
