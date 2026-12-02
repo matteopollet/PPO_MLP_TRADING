@@ -14,18 +14,18 @@ env/
 .env.local
 
 # Data, models & experiment artifacts
-data/*.parquet
-data/*.csv
-data/*.pkl
-data/*.h5
-data/raw/
-data/processed/
-checkpoints/
-models/
-logs/
-runs/
-wandb/
-mlruns/
+/data/*.parquet
+/data/*.csv
+/data/*.pkl
+/data/*.h5
+/data/raw/
+/data/processed/
+/checkpoints/
+/models/
+/logs/
+/runs/
+/wandb/
+/mlruns/
 *.zip
 *.pt
 *.pth
