@@ -3,8 +3,12 @@
 Projet de groupe en IA : **allocation dynamique de portefeuille boursier par Reinforcement Learning profond (DRL) hybride et multimodal**.
 
 ## Documentation du projet
-- **[Cadrage du projet (sujet, objectifs, données, métriques, expérimentations)](docs/cadrage_projet_trading_rl.md)**
+- **[Cadrage du projet (sujet, objectifs, données, métriques, expérimentations, notation)](docs/cadrage_projet_trading_rl.md)**
 - **[Rapport complet de Deep Research (audité & vérifié)](docs/rapport_deep_research_trading_rl.md)**
+
+## Modalités de notation & Livrables
+- **Présentation finale (critère principal de la note) :** narration claire de la démarche, justification des choix (env, données, MDP, anti-biais), graphiques lisibles (courbes d'équité, drawdowns, allocations, tableaux multi-seeds vs baselines) et recul critique.
+- **Notebook à rendre (`notebooks/demo_trading_rl.ipynb`) :** notebook Jupyter propre, commenté et exécutable de bout en bout (« Run All ») démontrant concrètement que l'environnement, l'agent `PPO` et l'évaluation face aux baselines fonctionnent. *(Le code réutilisable vit dans `src/` et est importé dans le notebook.)*
 
 ---
 
@@ -36,6 +40,7 @@ PPO_MLP_TRADING/
 │   ├── models/                               # Extracteurs PyTorch/SB3 (MLP, Causal 1D-CNN, EIIE, Gated Fusion) & LightGBM OOF
 │   └── eval/                                 # Métriques (Sharpe/Calmar/DSR), 6 baselines, Walk-Forward
 ├── experiments/                              # Scripts d'entraînement & résultats (Exp. 1 à Exp. 6)
+├── notebooks/                                # Notebook de démo/rendu exécutable de bout en bout
 ├── .env.example                              # Template des clés API gratuites
 ├── requirements.txt                          # Dépendances Python
 └── README.md

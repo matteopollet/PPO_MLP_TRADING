@@ -106,3 +106,25 @@ Approche en deux temps pour sécuriser le projet :
 | **Exp. 4** | **Comparaison d'architectures réseau** (`BaseFeaturesExtractor`) | `MLP` vs `1D-CNN causal dilaté` (`[:, :, -1]`) vs `EIIE` (poids partagés par actif) vs `LSTM` (`RecurrentPPO`) | Un encodeur temporel/structuré bat-il réellement un MLP compact hors-échantillon ? |
 | **Exp. 5** | **Hybride Supervisé + RL** (« Prédire l'avenir ») | `PPO` end-to-end vs **`LightGBM` OOF** (prédisant volatilité $\hat{\sigma}_{t+5}$ & rendement $\hat{\mu}_{t+5}$ en fenêtre expansive) $\to$ **`PPO`** | Séparer prévision supervisée et décision d'allocation RL améliore-t-il la généralisation ? |
 | **Exp. 6** | **Robustesse, Stress-Tests & Extension News** | (a) Sensibilité aux frais : **0, 5, 10, 25 bps** <br> (b) **Walk-Forward** annuel 2019–2026 <br> (c) *(Extension)* Marché seul vs **Marché + FinBERT (*Gated Multimodal Fusion*)** sur 10 actions (FNSPID + Alpaca News) | La stratégie survit-elle à des frais plus élevés ? L'ajout des news crée-t-il un gain statistiquement significatif ? |
+
+---
+
+## 8. Modalités de notation & Livrables attendus
+
+> **Point prioritaire pour l'équipe :** C'est la **présentation finale** qui compte le plus dans la notation, accompagnée du **rendu d'un notebook Jupyter fonctionnel** démontrant que le système tourne et produit les résultats annoncés.
+
+### 1. Présentation finale (poids principal de la note)
+* Mettre l'accent sur la **clarté pédagogique et la rigueur scientifique** plutôt que sur la complexité gratuite :
+  * Problématique financière (pourquoi le RL, pièges classiques : biais de survie, look-ahead, frais/slippage, non-stationnarité).
+  * Architecture claire (schéma du pipeline données $\to$ env $\to$ agent $\to$ évaluation).
+  * **Visuels propres et lisibles** : courbes de valeur de portefeuille (log-scale), courbes de drawdown (en particulier sur le krach 2020 et le bear market 2022), répartition des poids dans le temps, tableaux comparatifs **multi-seeds** face aux 6 baselines et test de sensibilité aux frais.
+  * Analyse critique honnête (limites, cas d'échec observés, ce qui fonctionne vraiment vs ce qui n'apporte pas de gain).
+
+### 2. Notebook de démonstration à rendre (`notebooks/demo_trading_rl.ipynb`)
+* Doit être **autonome, propre, commenté et exécutable de haut en bas** (« Run All » sans erreur) pour prouver que le projet fonctionne concrètement :
+  1. Chargement des données préparées (avec cache local / jeu d'exemple pour éviter les blocages API le jour du rendu).
+  2. Instanciation et vérification (`check_env`) de l'environnement de trading.
+  3. Entraînement rapide (ou chargement d'un checkpoint pré-entraîné + quelques steps de démonstration) d'un agent `PPO`.
+  4. Évaluation hors-échantillon et affichage automatique des **métriques clés** (Sharpe, Sortino, Calmar, MDD, CAGR, Turnover) + **graphiques comparatifs** contre les baselines.
+* **Bonne pratique :** garder toute la logique métier dans `src/` et l'importer dans `notebooks/demo_trading_rl.ipynb` afin que le notebook reste court, clair et présentable.
+
