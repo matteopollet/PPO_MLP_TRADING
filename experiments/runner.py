@@ -1,0 +1,105 @@
+"""Runner commun aux expériences : configs x seeds en parallèle (1 process par run, torch mono-thread).
+
+cfg = dict(algo="PPO", timesteps=200_000, env_kwargs={...}, policy_kwargs={...}, algo_kwargs={...},
+           features="module:fonction")  # features : transformation optionnelle ds -> ds (ex. Exp. 5)
+Sorties dans experiments/results/<exp>/ : metrics_<split>.csv (une ligne par run + baselines),
+curves_<split>.npz (valeurs de portefeuille), checkpoints/<exp>/<config>_s<seed>.zip.
+"""
+import importlib
+import os
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "experiments" / "results"
+CKPT = ROOT / "checkpoints"
+EVAL_KEYS = ("fee", "tau", "trade_band", "window")  # options de l'env qui changent l'exécution (pas la récompense)
+
+
+def load_ds(features=None):
+    from src.data.dataset import build_dataset
+    ds = build_dataset()
+    if features:
+        mod, fn = features.split(":")
+        ds = getattr(importlib.import_module(mod), fn)(ds)
+    return ds
+
+
+def eval_kwargs(cfg):
+    return {k: v for k, v in cfg.get("env_kwargs", {}).items() if k in EVAL_KEYS}
+
+
+def _init():
+    import torch
+    torch.set_num_threads(1)
+
+
+def _job(exp, name, cfg, seed, splits):
+    from src.eval.metrics import compute_metrics
+    from src.train import make_env, run_agent, train_agent
+    ds = load_ds(cfg.get("features"))
+    model = train_agent(ds, cfg.get("algo", "PPO"), seed, cfg.get("timesteps", 200_000), cfg.get("env_kwargs"),
+                        cfg.get("policy_kwargs"), cfg.get("algo_kwargs"))
+    (CKPT / exp).mkdir(parents=True, exist_ok=True)
+    model.save(CKPT / exp / f"{name}_s{seed}")
+    out = {}
+    for split in splits:
+        o = run_agent(model, make_env(ds, split, **eval_kwargs(cfg)))
+        m = compute_metrics(o["values"], ds["rf"][o["t"]], o["turnover"])
+        out[split] = ({"config": name, "seed": seed, **m}, o)
+    return out
+
+
+def baseline_rows(splits, fee=0.001):
+    """splits : noms de SPLITS ou périodes (date_debut, date_fin) (walk-forward)."""
+    from src.eval.baselines import BASELINES, RANDOM_NAME, run_policy, run_random_baseline
+    from src.eval.metrics import compute_metrics
+    from src.train import make_env
+    ds = load_ds()
+    res = {s: ([], {}) for s in splits}
+    for split in splits:
+        env_fn = lambda: make_env(ds, *((None, split) if isinstance(split, tuple) else (split,)), fee=fee)
+        for name, factory in BASELINES.items():
+            o = run_policy(env_fn(), factory(ds["close"], ds["tickers"]))
+            res[split][0].append({"config": name, "seed": -1, **compute_metrics(o["values"], ds["rf"][o["t"]], o["turnover"])})
+            res[split][1][name] = o
+        m, o = run_random_baseline(env_fn)
+        res[split][0].append({"config": RANDOM_NAME, "seed": -1, **m})
+        res[split][1][RANDOM_NAME] = o
+    return res
+
+
+def run_configs(exp, configs, seeds=5, splits=("val",), n_jobs=None, baselines=True, fee=0.001):
+    """fee : frais appliqués aux baselines (ceux des agents viennent de cfg["env_kwargs"]).
+    exp peut être un chemin absolu (sorties et checkpoints y sont alors écrits)."""
+    out_dir = RESULTS / exp
+    out_dir.mkdir(parents=True, exist_ok=True)
+    n_jobs = n_jobs or max(1, (os.cpu_count() or 2) - 2)
+    jobs = [(exp, n, c, s, splits) for n, c in configs.items() for s in range(seeds)]
+    with ProcessPoolExecutor(n_jobs, mp_context=get_context("spawn"), initializer=_init) as pool:
+        results = list(pool.map(_job, *zip(*jobs)))
+    base = baseline_rows(splits, fee) if baselines else {s: ([], {}) for s in splits}
+    frames = {}
+    for split in splits:
+        rows = base[split][0] + [r[split][0] for r in results]
+        curves = {f"{r[split][0]['config']}|s{r[split][0]['seed']}": r[split][1]["values"] for r in results}
+        curves.update({f"{n}|base": o["values"] for n, o in base[split][1].items()})
+        t = results[0][split][1]["t"]
+        np.savez_compressed(out_dir / f"curves_{split}.npz", t=t, **curves)
+        df = pd.DataFrame(rows)
+        df.to_csv(out_dir / f"metrics_{split}.csv", index=False)
+        frames[split] = df
+        print(f"\n=== {exp} / {split} ===\n{summarize(df).to_string()}")
+    return frames
+
+
+def summarize(df, cols=("Sharpe", "Sortino", "Calmar", "CAGR", "Max Drawdown", "Turnover (ann.)")):
+    """Moyenne ± écart-type par config sur les seeds (baselines : seed = -1, une seule ligne)."""
+    g = df.groupby("config")[list(cols)]
+    mean, std = g.mean(), g.std().fillna(0)
+    out = mean.round(3).astype(str) + " ± " + std.round(3).astype(str)
+    return out.loc[mean["Sharpe"].sort_values(ascending=False).index]

@@ -6,7 +6,7 @@ import numpy as np
 matplotlib.use("Agg")
 
 from src.envs.portfolio_env import PortfolioTradingEnv
-from src.eval.baselines import BASELINES, run_policy
+from src.eval.baselines import BASELINES, run_policy, run_random_baseline
 from src.eval.metrics import compute_metrics, deflated_sharpe_ratio, drawdown
 from src.eval.plots import plot_results, plot_weights
 
@@ -71,3 +71,22 @@ def test_no_lookahead():
     env2, _ = _env()
     b = run_policy(env2, BASELINES["Momentum 12-1 top-3"](future, tickers))["weights"]
     assert np.allclose(a[:301], b[:301])
+
+
+def test_min_variance_no_lookahead():
+    env, close = _env()
+    tickers = [f"A{i}" for i in range(10)]
+    a = run_policy(env, BASELINES["Markowitz min-variance (Ledoit-Wolf)"](close, tickers))["weights"]
+    assert np.allclose(a[253:, 1:].sum(1), 1) and not np.allclose(a[300, 1:], 0.1)  # vraie allocation, pas 1/N
+    future = close.copy()
+    future[301:] *= np.linspace(5, 0.2, 10)
+    env2, _ = _env()
+    b = run_policy(env2, BASELINES["Markowitz min-variance (Ledoit-Wolf)"](future, tickers))["weights"]
+    assert np.allclose(a[:301], b[:301])
+
+
+def test_random_baseline():
+    m, o = run_random_baseline(lambda: _env()[0], n_seeds=3)
+    assert len(o["values"]) == 400 and m["Turnover (daily)"] > 0.1
+    m0, _ = run_random_baseline(lambda: _env()[0], n_seeds=3)
+    assert m == m0  # seeds fixes -> reproductible
