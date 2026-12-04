@@ -1,0 +1,4 @@
+config,écart Sharpe,IC95 bas,IC95 haut,p Welch,p Mann-Whitney
+Marché + news,-0.0034,-0.0194,0.0123,0.6817,0.8766
+Marché + news périmées (placebo),0.0034,-0.0114,0.0176,0.6596,0.4825
+Fusion gated marché / news,-0.0027,-0.0226,0.0182,0.8032,0.3478
