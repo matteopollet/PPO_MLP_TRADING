@@ -105,7 +105,8 @@ def daily(src=SCORED, out=DAILY):
     df = df[df["t"] < len(ds["dates"])]
     g = df.groupby(["t", "ticker"])["score"].agg(["sum", "count"]).unstack("ticker").fillna(0)
     g = g.reindex(range(len(ds["dates"])), fill_value=0)
-    cols = {f"{k}_{tk}": g[k][tk] if tk in g[k] else 0.0 for k in ("sum", "count") for tk in ds["tickers"]}
+    # .to_numpy() : g est indexé par t (entiers), pas par date
+    cols = {f"{k}_{tk}": g[k][tk].to_numpy() if tk in g[k] else 0.0 for k in ("sum", "count") for tk in ds["tickers"]}
     res = pd.DataFrame(cols, index=ds["dates"])
     res.index.name = "date"
     res.to_csv(out, float_format="%.5g", compression="gzip")
