@@ -5,7 +5,7 @@ from gymnasium import spaces
 from stable_baselines3 import PPO
 
 from src.envs.portfolio_env import PortfolioTradingEnv
-from src.models.extractors import CausalCNNExtractor, EIIEExtractor
+from src.models.extractors import CausalCNNExtractor, EIIEExtractor, GatedFusionExtractor
 
 N, K, G, W = 10, 7, 4, 20
 F = N * K + G
@@ -73,3 +73,15 @@ def test_ppo_smoke(cls):
     model.learn(512)
     a, _ = model.predict(env.reset()[0], deterministic=True)
     assert a.shape == (N + 1,) and np.isfinite(a).all()
+
+
+def test_gated_fusion_shapes_and_news_path():
+    M, K, N = 74, 30, 10
+    space = spaces.Box(-np.inf, np.inf, (M + K + N + 1,), dtype=np.float32)
+    ex = GatedFusionExtractor(space, n_market=M, n_news=K)
+    obs = torch.randn(4, M + K + N + 1)
+    out = ex(obs)
+    assert out.shape == (4, 64) and torch.isfinite(out).all()
+    obs2 = obs.clone()
+    obs2[:, M:M + K] += 1.0  # changer uniquement les news doit changer la sortie
+    assert not torch.allclose(ex(obs2), out)

@@ -59,3 +59,25 @@ class EIIEExtractor(_WindowExtractor):
     def forward(self, obs):
         e, g, w = self.embed(obs)
         return self.out(torch.cat([e.flatten(1), g, w], dim=1))
+
+
+class GatedFusionExtractor(BaseFeaturesExtractor):
+    """Gated Multimodal Unit (Arevalo et al. 2017), Exp. 6c. obs = [marché (n_market), news (n_news), poids].
+
+    h = z * tanh(W_m [marché, poids]) + (1 - z) * tanh(W_n news), z = sigmoid(W_z [marché, poids, news]) :
+    le réseau apprend, à chaque pas, quelle part de la représentation vient des news.
+    """
+
+    def __init__(self, observation_space, n_market, n_news, features_dim=64):
+        super().__init__(observation_space, features_dim)
+        self.M, self.K = n_market, n_news
+        n_w = observation_space.shape[0] - n_market - n_news
+        assert n_w >= 2, f"obs {observation_space.shape} trop petite pour n_market={n_market}, n_news={n_news}"
+        self.market = nn.Linear(n_market + n_w, features_dim)
+        self.news = nn.Linear(n_news, features_dim)
+        self.gate = nn.Linear(observation_space.shape[0], features_dim)
+
+    def forward(self, obs):
+        m = torch.cat([obs[:, :self.M], obs[:, self.M + self.K:]], dim=1)
+        z = torch.sigmoid(self.gate(obs))
+        return z * torch.tanh(self.market(m)) + (1 - z) * torch.tanh(self.news(obs[:, self.M:self.M + self.K]))
