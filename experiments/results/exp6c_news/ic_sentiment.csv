@@ -1,0 +1,16 @@
+fenêtre,split,IC moyen,t-stat,jours
+jour de la news (non tradable),train,0.0792,8.2522,1765
+jour de la news (non tradable),val,0.1135,7.5986,752
+jour de la news (non tradable),test,0.086,5.1402,491
+lendemain (non tradable),train,0.0327,3.4137,1765
+lendemain (non tradable),val,0.0269,1.8857,752
+lendemain (non tradable),test,0.0047,0.2874,491
+tradable 1 j,train,0.0057,0.6094,1765
+tradable 1 j,val,0.0009,0.0595,752
+tradable 1 j,test,-0.0051,-0.3222,489
+tradable 5 j,train,0.0114,2.0699,1765
+tradable 5 j,val,0.0059,-0.3236,752
+tradable 5 j,test,0.0045,-0.6829,485
+tradable 20 j,train,0.0039,0.8492,1765
+tradable 20 j,val,0.0031,1.7933,752
+tradable 20 j,test,-0.0483,-0.7594,470

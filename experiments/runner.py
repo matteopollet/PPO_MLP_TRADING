@@ -1,7 +1,8 @@
 """Runner commun aux expériences : configs x seeds en parallèle (1 process par run, torch mono-thread).
 
 cfg = dict(algo="PPO", timesteps=200_000, env_kwargs={...}, policy_kwargs={...}, algo_kwargs={...},
-           features="module:fonction")  # features : transformation optionnelle ds -> ds (ex. Exp. 5)
+           features="module:fonction",  # features : transformation optionnelle ds -> ds (ex. Exp. 5)
+           universe="etf")              # univers d'actifs (src.data.dataset.UNIVERSES), "stocks" pour l'Exp. 6c
 Sorties dans experiments/results/<exp>/ : metrics_<split>.csv (une ligne par run + baselines),
 curves_<split>.npz (valeurs de portefeuille), checkpoints/<exp>/<config>_s<seed>.zip.
 """
@@ -20,9 +21,9 @@ CKPT = ROOT / "checkpoints"
 EVAL_KEYS = ("fee", "tau", "trade_band", "window")  # options de l'env qui changent l'exécution (pas la récompense)
 
 
-def load_ds(features=None):
+def load_ds(features=None, universe="etf"):
     from src.data.dataset import build_dataset
-    ds = build_dataset()
+    ds = build_dataset(universe=universe)
     if features:
         mod, fn = features.split(":")
         ds = getattr(importlib.import_module(mod), fn)(ds)
@@ -41,7 +42,7 @@ def _init():
 def _job(exp, name, cfg, seed, splits):
     from src.eval.metrics import compute_metrics
     from src.train import make_env, run_agent, train_agent
-    ds = load_ds(cfg.get("features"))
+    ds = load_ds(cfg.get("features"), cfg.get("universe", "etf"))
     model = train_agent(ds, cfg.get("algo", "PPO"), seed, cfg.get("timesteps", 200_000), cfg.get("env_kwargs"),
                         cfg.get("policy_kwargs"), cfg.get("algo_kwargs"))
     (CKPT / exp).mkdir(parents=True, exist_ok=True)
@@ -54,17 +55,22 @@ def _job(exp, name, cfg, seed, splits):
     return out
 
 
-def baseline_rows(splits, fee=0.001):
-    """splits : noms de SPLITS ou périodes (date_debut, date_fin) (walk-forward)."""
+def baseline_rows(splits, fee=0.001, universe="etf"):
+    """splits : noms de SPLITS ou périodes (date_debut, date_fin) (walk-forward).
+    Les baselines qui exigent un ticker absent de l'univers (SPY, TLT) sont ignorées."""
     from src.eval.baselines import BASELINES, RANDOM_NAME, run_policy, run_random_baseline
     from src.eval.metrics import compute_metrics
     from src.train import make_env
-    ds = load_ds()
+    ds = load_ds(universe=universe)
     res = {s: ([], {}) for s in splits}
     for split in splits:
         env_fn = lambda: make_env(ds, *((None, split) if isinstance(split, tuple) else (split,)), fee=fee)
         for name, factory in BASELINES.items():
-            o = run_policy(env_fn(), factory(ds["close"], ds["tickers"]))
+            try:
+                fn = factory(ds["close"], ds["tickers"])
+            except ValueError:  # tickers.index(...) : actif absent de l'univers
+                continue
+            o = run_policy(env_fn(), fn)
             res[split][0].append({"config": name, "seed": -1, **compute_metrics(o["values"], ds["rf"][o["t"]], o["turnover"])})
             res[split][1][name] = o
         m, o = run_random_baseline(env_fn)
@@ -73,7 +79,7 @@ def baseline_rows(splits, fee=0.001):
     return res
 
 
-def run_configs(exp, configs, seeds=5, splits=("val",), n_jobs=None, baselines=True, fee=0.001):
+def run_configs(exp, configs, seeds=5, splits=("val",), n_jobs=None, baselines=True, fee=0.001, universe="etf"):
     """fee : frais appliqués aux baselines (ceux des agents viennent de cfg["env_kwargs"]).
     exp peut être un chemin absolu (sorties et checkpoints y sont alors écrits)."""
     out_dir = RESULTS / exp
@@ -82,7 +88,7 @@ def run_configs(exp, configs, seeds=5, splits=("val",), n_jobs=None, baselines=T
     jobs = [(exp, n, c, s, splits) for n, c in configs.items() for s in range(seeds)]
     with ProcessPoolExecutor(n_jobs, mp_context=get_context("spawn"), initializer=_init) as pool:
         results = list(pool.map(_job, *zip(*jobs)))
-    base = baseline_rows(splits, fee) if baselines else {s: ([], {}) for s in splits}
+    base = baseline_rows(splits, fee, universe) if baselines else {s: ([], {}) for s in splits}
     frames = {}
     for split in splits:
         rows = base[split][0] + [r[split][0] for r in results]
