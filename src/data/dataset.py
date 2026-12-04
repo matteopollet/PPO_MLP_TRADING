@@ -5,9 +5,12 @@ import numpy as np
 import pandas as pd
 
 TICKERS = ["SPY", "QQQ", "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "TLT", "GLD"]
-# Phase 3 (news) : 10 grandes actions US, celles du cadrage (sous-univers couvert par FNSPID)
-STOCKS = ["AAPL", "MSFT", "AMZN", "GOOGL", "NVDA", "META", "JPM", "JNJ", "XOM", "WMT"]
-UNIVERSES = {"etf": TICKERS, "stocks": STOCKS}
+# Phase 3 (news). Les actions du cadrage (AAPL, MSFT...) n'ont presque aucune news FNSPID avant 2022, et les
+# ETFs ont des trous (SPY : rien avant 2017). Règle objective, indépendante des rendements : les 10 actions
+# ordinaires US (hors ETFs et ADRs) dont le nombre annuel minimal de news FNSPID sur 2013-2023 est le plus élevé.
+STOCKS = ["MRK", "QCOM", "KO", "MU", "MS", "BIIB", "PEP", "ORCL", "WFC", "FDX"]
+NEWS_END = "2023-12-15"  # dernière news FNSPID : 2023-12-16 ; au-delà les features news seraient vides
+UNIVERSES = {"etf": (TICKERS, None), "stocks": (STOCKS, NEWS_END)}
 FRED_SERIES = ["VIXCLS", "DGS3MO", "T10Y2Y"]
 SNAPSHOT_DIR = Path(__file__).resolve().parents[2] / "data" / "snapshot"
 SNAPSHOT = SNAPSHOT_DIR / "market.csv.gz"
@@ -46,7 +49,8 @@ def _rsi(close, n=14):
 
 
 def build_dataset(start="2010-01-01", end=None, refresh=False, universe="etf") -> dict:
-    TICKERS, snap = UNIVERSES[universe], _snapshot(universe)
+    (TICKERS, u_end), snap = UNIVERSES[universe], _snapshot(universe)
+    end = end or u_end
     if refresh or not snap.exists():
         snap.parent.mkdir(parents=True, exist_ok=True)
         _download(start, end, TICKERS).to_csv(snap, float_format="%.6g", compression="gzip")
