@@ -6,7 +6,8 @@ Univers : 10 grandes actions US (STOCKS). Même config PPO que la Phase 2 (BASE)
   - Marché + news périmées      : placebo, mêmes features décalées d'un an (même distribution, info inutile)
   - Fusion gated marché / news  : mêmes entrées que « Marché + news », encodeur GMU au lieu du MLP
 Beaucoup de seeds (30 par défaut, serveur 96 cœurs) pour tester les écarts (Welch + Mann-Whitney).
-Avant le RL : IC de Spearman du sentiment vs rendements futurs (le signal existe-t-il ?).
+Avant le RL : IC de Spearman du sentiment vs rendements du jour de la news et futurs (le signal existe-t-il,
+et arrive-t-il avant que l'agent puisse trader ?).
 
 Usage : python -m experiments.exp6c_news [--seeds 30] [--timesteps 200000] [--n-jobs N] [--report-only]
 """
@@ -37,29 +38,39 @@ CONFIGS = {
 
 
 def information_coefficient():
-    """IC de Spearman en coupe transverse (par jour, sur les 10 actions) du sentiment news en t vs le
-    rendement Open[t+1] -> Open[t+1+h], moyenné par split. Un IC ~ 0 = pas de signal exploitable."""
+    """IC de Spearman en coupe transverse (par jour, sur les 10 actions) du sentiment moyen des news devenues
+    connues à la clôture de t, contre trois fenêtres de rendement :
+      - jour de la news   C[t-2] -> C[t-1] : la plupart des news sont datées sans heure, donc rattachées au
+                                            lendemain de leur date ; ce rendement est celui de leur date (non tradable)
+      - lendemain         C[t-1] -> C[t]   : déjà passé au moment de la décision (non tradable)
+      - tradable 1/5/20 j O[t+1] -> O[t+1+h] : ce que l'agent peut réellement capter (exécution à l'ouverture)
+    IC > 0 le jour de la news et ~0 ensuite = le sentiment est réel mais déjà dans les prix."""
+    from src.data.news import DAILY
     from src.train import SPLITS
-    ds = load_ds("src.data.news:augment", "stocks")
-    names = ds["feature_names"]
-    sent = ds["features"][:, [names.index(f"{t}_news_sent") for t in ds["tickers"]]]
-    has = ds["features"][:, [names.index(f"{t}_news_has") for t in ds["tickers"]]]
-    lo = np.log(ds["open"])
-    rows = []
+    ds = load_ds(universe="stocks")
+    raw = pd.read_csv(DAILY, index_col=0, parse_dates=True).reindex(ds["dates"], fill_value=0)
+    s = raw[[f"sum_{t}" for t in ds["tickers"]]].to_numpy()
+    n = raw[[f"count_{t}" for t in ds["tickers"]]].to_numpy()
+    sent = np.where(n > 0, s / np.maximum(n, 1), np.nan)
+    lc, lo = np.log(ds["close"]), np.log(ds["open"])
+    pad = lambda x, before, after: np.vstack([np.full((before, x.shape[1]), np.nan), x, np.full((after, x.shape[1]), np.nan)])
+    windows = {"jour de la news (non tradable)": (pad(lc[1:-1] - lc[:-2], 2, 0), 1),
+               "lendemain (non tradable)": (pad(lc[1:] - lc[:-1], 1, 0), 1)}
     for h in (1, 5, 20):
-        fwd = np.full_like(lo, np.nan)
-        fwd[:-1 - h] = lo[1 + h:] - lo[1:-h]  # exécution à l'ouverture suivante (comme l'env)
+        windows[f"tradable {h} j"] = (pad(lo[1 + h:] - lo[1:-h], 0, 1 + h), h)
+    rows = []
+    for name, (r, h) in windows.items():
         for split, (a, b) in SPLITS.items():
-            m = (ds["dates"] >= a) & (ds["dates"] <= b) & np.isfinite(fwd).all(1)
-            ics = [stats.spearmanr(sent[t], fwd[t]).statistic for t in np.where(m)[0] if np.ptp(sent[t]) > 0]
+            ics = []
+            for t in np.where((ds["dates"] >= a) & (ds["dates"] <= b))[0]:
+                ok = np.isfinite(sent[t]) & np.isfinite(r[t])
+                if ok.sum() >= 5 and np.ptp(sent[t][ok]) > 0:
+                    ics.append(stats.spearmanr(sent[t][ok], r[t][ok]).statistic)
             ics = np.asarray(ics, float)
             ics = ics[np.isfinite(ics)]
-            # horizons qui se chevauchent -> IC journaliers autocorrélés : t-stat sur 1 jour sur h seulement
-            sub = ics[::h]
-            rows.append({"horizon (j)": h, "split": split, "IC moyen": ics.mean(),
-                         "t-stat (non chevauchant)": sub.mean() / sub.std(ddof=1) * np.sqrt(len(sub)),
-                         "jours": len(ics),
-                         "% actifs avec news du jour": 100 * has[m].mean()})
+            sub = ics[::h]  # horizons qui se chevauchent -> IC autocorrélés : t-stat sur 1 jour sur h
+            rows.append({"fenêtre": name, "split": split, "IC moyen": ics.mean(),
+                         "t-stat": sub.mean() / sub.std(ddof=1) * np.sqrt(len(sub)), "jours": len(ics)})
     return pd.DataFrame(rows).round(4)
 
 
@@ -111,7 +122,7 @@ def report():
     ds = load_ds(universe="stocks")
     ic = information_coefficient()
     ic.to_csv(OUT / "ic_sentiment.csv", index=False)
-    print(f"\n=== IC sentiment -> rendements futurs ===\n{ic.to_string(index=False)}")
+    print(f"\n=== IC sentiment -> rendements ===\n{ic.to_string(index=False)}")
     for split in ("val", "test"):
         df = pd.read_csv(OUT / f"metrics_{split}.csv")
         summarize(df).to_csv(OUT / f"summary_{split}.csv")
