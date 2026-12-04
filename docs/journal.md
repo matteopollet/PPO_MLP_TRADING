@@ -1,7 +1,7 @@
 # Journal du projet
 
 Chronologie des étapes, des décisions prises et de leurs raisons. Les chiffres détaillés sont dans
-[resultats_phase2.md](resultats_phase2.md) ; les commits cités se retrouvent avec `git show <hash>`.
+[resultats_phase2.md](resultats_phase2.md) et [resultats_phase3.md](resultats_phase3.md) ; les commits cités se retrouvent avec `git show <hash>`.
 
 ---
 
@@ -90,11 +90,43 @@ l'Exp. 6.
 - Ménage : l'ancien script de l'Exp. 1 a été supprimé (`c2ec909`), car la config « log » de l'Exp. 2 reproduit
   exactement ses chiffres.
 
+## Étape 6 — Phase 3 : news FNSPID + FinBERT sur le serveur GPU (4 déc. 2026)
+
+**Commits :** `71edca0` → `ced6bce` (branche `feat/phase3-news`)
+
+L'école nous a donné accès à un serveur de calcul (VLab, IMT Mines Alès). On s'en est servi pour la seule piste du
+cadrage qui demandait vraiment un GPU : l'extension news (Exp. 6c).
+
+| Décision / incident | Pourquoi |
+|---|---|
+| Univers changé : MRK, QCOM, KO, MU, MS, BIIB, PEP, ORCL, WFC, FDX au lieu d'AAPL, MSFT… | FNSPID n'a presque rien pour les actions du cadrage avant 2022, et les ETFs ont des trous. Règle de choix indépendante des rendements : le plus grand nombre minimal de news par an sur 2013–2023. |
+| Les deux fichiers FNSPID (29 Go) au lieu d'un seul | `All_external.csv` seul s'arrête mi-2020 et ne contient aucune news MSFT/META. |
+| News sans heure → utilisées le jour de bourse **suivant** | 99,8 % des horodatages sont à 00:00 UTC : impossible de savoir si la news est sortie avant la clôture. |
+| Sentiment `S/(N+1)` plutôt que la moyenne décroissante `S/N` | Avec `S/N`, une news isolée garde son score indéfiniment ; le +1 le ramène vers 0. |
+| Snapshot `news_daily.csv.gz` versionné (8 Ko) | Le GPU ne sert qu'une fois ; ensuite l'Exp. 6c tourne hors-ligne, comme le reste. |
+| Placebo « news périmées d'un an » | Distingue « l'information aide » de « des colonnes en plus changent l'entraînement ». |
+| t-stat de l'IC sur des jours non chevauchants | Lors d'un test à blanc, des news aléatoires donnaient t = 4 à 20 jours. |
+| **Bug corrigé** : comptes journaliers tous à 0 | Séries indexées par numéro de jour, réalignées sur des dates (NaN). Détecté en vérifiant les totaux par an. |
+
+**Pièges du serveur** (notés pour la suite) :
+- Le conteneur affiche 96 cœurs mais a un **quota de 18 CPU** (`cpu.max`). Un premier lancement avec 90 workers
+  passait 15 % du temps en changements de contexte ; on l'a relancé avec 18.
+- torch ne voyait pas le GPU (erreur 803) : l'image place un `libcuda` CUDA 13.2 devant le driver hôte 550.
+  Correctif : `LD_LIBRARY_PATH=/lib/x86_64-linux-gnu` et torch `cu126`.
+
+**Résultats ([resultats_phase3.md](resultats_phase3.md)) :**
+- FinBERT capte bien la réaction du marché le jour de la news (IC 0,08–0,11, t = 5 à 8), mais rien de tradable
+  ensuite (IC ≈ 0 dès l'ouverture suivante).
+- Sur 30 seeds, les news, le placebo et la fusion gated sont indiscernables du marché seul (±0,003 de Sharpe, p > 0,6).
+- Contrôle « agent moins bridé » (τ = 1, bande 10 %) : les news le font trader 32 à 42 % de plus et coûtent
+  0,02 à 0,03 de Sharpe. Le résultat nul ne vient donc pas des contraintes d'action.
+
 ## Bilan
 
 - **Ce qui a vraiment compté :** maîtriser les frais de transaction, via la paramétrisation des actions.
 - **Ce qui n'a rien apporté :** la récompense, l'algorithme, l'architecture, les prévisions supervisées.
 - **Conclusion :** l'agent apprend un 1/N robuste légèrement incliné, pas une source d'alpha. C'est un résultat
   négatif, mais solide et démontré proprement.
-- **Pas fait :** phase 1 (mono-actif), ensemble à la Yang et al., optimisation des hyperparamètres de PPO,
-  phase 3 (news / FinBERT).
+- **Phase 3 (news) :** le sentiment est réel mais déjà dans les prix quand on peut agir. Elle confirme que le
+  facteur limitant est l'information, pas le modèle.
+- **Pas fait :** phase 1 (mono-actif), ensemble à la Yang et al., optimisation des hyperparamètres de PPO.

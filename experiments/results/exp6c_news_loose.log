@@ -1,0 +1,32 @@
+
+=== exp6c_news_loose / val ===
+                                             Sharpe        Sortino         Calmar           CAGR    Max Drawdown Turnover (ann.)
+config                                                                                                                          
+Risk parity inverse-vol 60j             0.959 ± 0.0    1.379 ± 0.0    0.737 ± 0.0    0.229 ± 0.0    -0.311 ± 0.0     1.759 ± 0.0
+1/N mensuel                             0.954 ± 0.0    1.368 ± 0.0     0.75 ± 0.0     0.24 ± 0.0     -0.32 ± 0.0     0.968 ± 0.0
+Marché seul (contraintes relâchées)    0.883 ± 0.05  1.263 ± 0.075  0.676 ± 0.049  0.202 ± 0.014    -0.3 ± 0.008  20.931 ± 1.877
+Marché + news (contraintes relâchées)  0.86 ± 0.066   1.23 ± 0.102  0.659 ± 0.069  0.197 ± 0.018  -0.299 ± 0.008   29.69 ± 2.433
+Markowitz min-variance (Ledoit-Wolf)    0.702 ± 0.0    0.994 ± 0.0     0.48 ± 0.0    0.147 ± 0.0    -0.305 ± 0.0     1.763 ± 0.0
+Momentum 12-1 top-3                     0.257 ± 0.0    0.346 ± 0.0    0.103 ± 0.0    0.041 ± 0.0    -0.403 ± 0.0      7.21 ± 0.0
+Aléatoire (moy. 20 seeds)               0.085 ± 0.0    0.122 ± 0.0    0.011 ± 0.0     -0.0 ± 0.0     -0.35 ± 0.0   217.444 ± 0.0
+Cash                                            NaN            NaN            NaN    0.008 ± 0.0       0.0 ± 0.0       0.0 ± 0.0
+
+=== exp6c_news_loose / test ===
+                                              Sharpe        Sortino         Calmar           CAGR    Max Drawdown Turnover (ann.)
+config                                                                                                                           
+Markowitz min-variance (Ledoit-Wolf)     0.248 ± 0.0    0.348 ± 0.0     0.51 ± 0.0    0.064 ± 0.0    -0.126 ± 0.0     1.837 ± 0.0
+Risk parity inverse-vol 60j              0.218 ± 0.0    0.317 ± 0.0    0.355 ± 0.0    0.061 ± 0.0    -0.171 ± 0.0     1.691 ± 0.0
+1/N mensuel                              0.153 ± 0.0    0.223 ± 0.0    0.214 ± 0.0    0.048 ± 0.0    -0.226 ± 0.0     1.097 ± 0.0
+Marché seul (contraintes relâchées)    0.056 ± 0.059  0.082 ± 0.087  0.148 ± 0.055  0.031 ± 0.011  -0.213 ± 0.011  20.903 ± 1.911
+Marché + news (contraintes relâchées)  0.027 ± 0.069     0.04 ± 0.1  0.119 ± 0.061  0.026 ± 0.013  -0.219 ± 0.011  27.509 ± 2.502
+Momentum 12-1 top-3                      -0.17 ± 0.0   -0.225 ± 0.0   -0.064 ± 0.0   -0.016 ± 0.0    -0.248 ± 0.0     4.327 ± 0.0
+Aléatoire (moy. 20 seeds)               -0.998 ± 0.0   -1.366 ± 0.0   -0.412 ± 0.0   -0.155 ± 0.0    -0.372 ± 0.0   216.636 ± 0.0
+Cash                                             NaN            NaN            NaN    0.037 ± 0.0       0.0 ± 0.0       0.0 ± 0.0
+
+=== val : tests vs « Marché seul (contraintes relâchées) » ===
+                               config  écart Sharpe  IC95 bas  IC95 haut  p Welch  p Mann-Whitney
+Marché + news (contraintes relâchées)       -0.0234   -0.0515     0.0067   0.1282          0.0436
+
+=== test : tests vs « Marché seul (contraintes relâchées) » ===
+                               config  écart Sharpe  IC95 bas  IC95 haut  p Welch  p Mann-Whitney
+Marché + news (contraintes relâchées)        -0.029   -0.0606     0.0026    0.086          0.1055

@@ -55,9 +55,9 @@ PPO_MLP_TRADING/
 - [x] Métriques (dont DSR), 8 baselines (dont Markowitz Ledoit-Wolf et aléatoire 20 seeds), graphiques (`src/eval/`)
 - [x] **Phase 2 terminée** : Exp. 2 à 6 (hors extension news), évaluation finale sur le test, notebook de démo
 - [ ] Phase 1 (MVP mono-actif `Gym-Trading-Env`), sautée car l'env multi-actifs était prêt
-- [ ] Phase 3 : extension news (FinBERT), Exp. 6c
+- [x] **Phase 3 : extension news (FinBERT sur FNSPID), Exp. 6c**, calculée sur le serveur GPU de l'école
 
-**Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md) · Chronologie et décisions : [docs/journal.md](docs/journal.md)**
+**Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md) · [docs/resultats_phase3.md](docs/resultats_phase3.md) (news) · Chronologie et décisions : [docs/journal.md](docs/journal.md)**
 
 ```bash
 .venv/bin/python -m pytest -q tests                      # 24 tests
@@ -67,9 +67,19 @@ PPO_MLP_TRADING/
 .venv/bin/python -m experiments.exp5_hybrid              # Exp. 5 (val)
 .venv/bin/python -m experiments.final_test               # config retenue sur val + test
 .venv/bin/python -m experiments.exp6_robustness          # Exp. 6 a (frais) + b (walk-forward)
+.venv/bin/python -m experiments.exp6c_news --n-jobs 18   # Exp. 6c news (30 seeds ; --report-only pour les figures)
 ```
 Chaque script lance 5 seeds en parallèle (1 process par run) et écrit `experiments/results/<exp>/`.
 Durées indicatives (12 cœurs) : Exp. 2 ≈ 3 min/tour, Exp. 3 et 4 ≈ 13 min (LSTM), Exp. 5 ≈ 1 min, final < 1 min, Exp. 6 ≈ 3 min.
+Exp. 6c (120 runs) ≈ 20 min sur le serveur (quota de 18 CPU).
+
+Phase 3, préparation des news (une seule fois, sur le serveur GPU ; le résultat `data/snapshot/news_daily.csv.gz`
+est versionné, donc l'Exp. 6c tourne ensuite hors-ligne) :
+```bash
+python -m src.data.news extract All_external.csv nasdaq_exteral_data.csv   # FNSPID (Hugging Face), 29 Go
+LD_LIBRARY_PATH=/lib/x86_64-linux-gnu python -m src.data.news score       # FinBERT sur GPU (< 1 min sur T4)
+python -m src.data.news daily
+```
 
 ## Démarrage rapide
 
@@ -83,4 +93,4 @@ cp .env.example .env
 
 ## Présentation finale
 
-Sources des 16 diapositives (HTML/CSS, notes orateur incluses) : [`docs/presentation/`](docs/presentation/).
+Sources des 17 diapositives (HTML/CSS, notes orateur incluses) : [`docs/presentation/`](docs/presentation/).

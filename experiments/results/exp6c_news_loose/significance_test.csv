@@ -1,0 +1,2 @@
+config,écart Sharpe,IC95 bas,IC95 haut,p Welch,p Mann-Whitney
+Marché + news (contraintes relâchées),-0.029,-0.0606,0.0026,0.086,0.1055
