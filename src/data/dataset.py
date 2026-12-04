@@ -5,16 +5,24 @@ import numpy as np
 import pandas as pd
 
 TICKERS = ["SPY", "QQQ", "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "TLT", "GLD"]
+# Phase 3 (news) : 10 grandes actions US, celles du cadrage (sous-univers couvert par FNSPID)
+STOCKS = ["AAPL", "MSFT", "AMZN", "GOOGL", "NVDA", "META", "JPM", "JNJ", "XOM", "WMT"]
+UNIVERSES = {"etf": TICKERS, "stocks": STOCKS}
 FRED_SERIES = ["VIXCLS", "DGS3MO", "T10Y2Y"]
-SNAPSHOT = Path(__file__).resolve().parents[2] / "data" / "snapshot" / "market.csv.gz"
+SNAPSHOT_DIR = Path(__file__).resolve().parents[2] / "data" / "snapshot"
+SNAPSHOT = SNAPSHOT_DIR / "market.csv.gz"
 Z_WIN = 252
 
 
-def _download(start, end):
+def _snapshot(universe):
+    return SNAPSHOT if universe == "etf" else SNAPSHOT_DIR / f"market_{universe}.csv.gz"
+
+
+def _download(start, end, tickers):
     import yfinance as yf
 
-    px = yf.download(TICKERS, start=start, end=end, auto_adjust=True, progress=False)
-    raw = pd.concat({"open": px["Open"][TICKERS], "close": px["Close"][TICKERS]}, axis=1).dropna()
+    px = yf.download(tickers, start=start, end=end, auto_adjust=True, progress=False)
+    raw = pd.concat({"open": px["Open"][tickers], "close": px["Close"][tickers]}, axis=1).dropna()
     raw.columns = [f"{f}_{t}" for f, t in raw.columns]
     for sid in FRED_SERIES:
         s = pd.read_csv(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}",
@@ -37,12 +45,13 @@ def _rsi(close, n=14):
     return 100 - 100 / (1 + up / dn)
 
 
-def build_dataset(start="2010-01-01", end=None, refresh=False) -> dict:
-    if refresh or not SNAPSHOT.exists():
-        SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
-        _download(start, end).to_csv(SNAPSHOT, float_format="%.6g", compression="gzip")
+def build_dataset(start="2010-01-01", end=None, refresh=False, universe="etf") -> dict:
+    TICKERS, snap = UNIVERSES[universe], _snapshot(universe)
+    if refresh or not snap.exists():
+        snap.parent.mkdir(parents=True, exist_ok=True)
+        _download(start, end, TICKERS).to_csv(snap, float_format="%.6g", compression="gzip")
     # on relit toujours le snapshot pour que online/offline donnent exactement les mêmes chiffres
-    raw = pd.read_csv(SNAPSHOT, index_col=0, parse_dates=True).loc[start:end]
+    raw = pd.read_csv(snap, index_col=0, parse_dates=True).loc[start:end]
 
     opn = raw[[f"open_{t}" for t in TICKERS]].set_axis(TICKERS, axis=1)
     close = raw[[f"close_{t}" for t in TICKERS]].set_axis(TICKERS, axis=1)
@@ -84,7 +93,8 @@ def build_dataset(start="2010-01-01", end=None, refresh=False) -> dict:
 if __name__ == "__main__":
     import sys
 
-    d = build_dataset(refresh="--refresh" in sys.argv)
+    u = "stocks" if "--stocks" in sys.argv else "etf"
+    d = build_dataset(refresh="--refresh" in sys.argv, universe=u)
     T, N, F = len(d["dates"]), len(d["tickers"]), len(d["feature_names"])
     assert d["open"].shape == d["close"].shape == (T, N)
     assert d["rf"].shape == (T,) and d["features"].shape == (T, F)
@@ -92,4 +102,4 @@ if __name__ == "__main__":
         assert np.isfinite(d[k]).all(), k
     assert (d["close"] > 0).all() and d["dates"].is_monotonic_increasing
     print(f"T={T} N={N} F={F}  {d['dates'][0].date()} -> {d['dates'][-1].date()}")
-    print(f"snapshot: {SNAPSHOT} ({SNAPSHOT.stat().st_size / 1e6:.2f} MB)")
+    print(f"snapshot: {_snapshot(u)} ({_snapshot(u).stat().st_size / 1e6:.2f} MB)")
