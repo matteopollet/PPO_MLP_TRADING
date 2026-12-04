@@ -109,3 +109,31 @@ def summarize(df, cols=("Sharpe", "Sortino", "Calmar", "CAGR", "Max Drawdown", "
     mean, std = g.mean(), g.std().fillna(0)
     out = mean.round(3).astype(str) + " ± " + std.round(3).astype(str)
     return out.loc[mean["Sharpe"].sort_values(ascending=False).index]
+
+
+def significance(df, configs, ref_name):
+    """Chaque config vs la référence sur le Sharpe des seeds : écart, IC 95 % bootstrap, p-values."""
+    from scipy import stats
+    rng = np.random.default_rng(0)
+    ref = df[df.config == ref_name].Sharpe.to_numpy()
+    rows = []
+    for name in configs:
+        if name == ref_name:
+            continue
+        x = df[df.config == name].Sharpe.to_numpy()
+        boot = [rng.choice(x, len(x)).mean() - rng.choice(ref, len(ref)).mean() for _ in range(10_000)]
+        rows.append({"config": name, "écart Sharpe": x.mean() - ref.mean(),
+                     "IC95 bas": np.percentile(boot, 2.5), "IC95 haut": np.percentile(boot, 97.5),
+                     "p Welch": stats.ttest_ind(x, ref, equal_var=False).pvalue,
+                     "p Mann-Whitney": stats.mannwhitneyu(x, ref).pvalue})
+    out = pd.DataFrame(rows)
+    # Holm : plusieurs configs testées contre la même référence -> contrôle du risque de faux positif global
+    out["p Welch (Holm)"] = _holm(out["p Welch"])
+    return out.round(4)
+
+
+def _holm(p):
+    p = np.asarray(p, float)
+    order = np.argsort(p)
+    adj = np.maximum.accumulate((len(p) - np.arange(len(p))) * p[order]).clip(max=1)
+    return adj[np.argsort(order)]
