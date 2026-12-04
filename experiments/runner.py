@@ -21,6 +21,19 @@ CKPT = ROOT / "checkpoints"
 EVAL_KEYS = ("fee", "tau", "trade_band", "window")  # options de l'env qui changent l'exécution (pas la récompense)
 
 
+def default_jobs():
+    """Nombre de workers : cœurs disponibles - 2. Dans un conteneur, os.cpu_count() donne les cœurs de l'hôte
+    (96 sur le serveur de l'école) alors que le quota cgroup en autorise 18 : on lit donc cpu.max s'il existe."""
+    n = os.cpu_count() or 2
+    try:
+        quota, period = Path("/sys/fs/cgroup/cpu.max").read_text().split()
+        if quota != "max":
+            return max(1, int(quota) // int(period))
+    except (OSError, ValueError):
+        pass
+    return max(1, n - 2)
+
+
 def load_ds(features=None, universe="etf"):
     from src.data.dataset import build_dataset
     ds = build_dataset(universe=universe)
@@ -84,7 +97,7 @@ def run_configs(exp, configs, seeds=5, splits=("val",), n_jobs=None, baselines=T
     exp peut être un chemin absolu (sorties et checkpoints y sont alors écrits)."""
     out_dir = RESULTS / exp
     out_dir.mkdir(parents=True, exist_ok=True)
-    n_jobs = n_jobs or max(1, (os.cpu_count() or 2) - 2)
+    n_jobs = n_jobs or default_jobs()
     jobs = [(exp, n, c, s, splits) for n, c in configs.items() for s in range(seeds)]
     with ProcessPoolExecutor(n_jobs, mp_context=get_context("spawn"), initializer=_init) as pool:
         results = list(pool.map(_job, *zip(*jobs)))
