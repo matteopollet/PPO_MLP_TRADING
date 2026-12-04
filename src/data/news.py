@@ -1,7 +1,8 @@
 """Phase 3 : news FNSPID -> sentiment FinBERT -> features journalières causales par actif.
 
 Pipeline (les deux premières étapes tournent une seule fois, sur le serveur GPU) :
-  1. extract : filtre le CSV FNSPID (5,7 Go) sur les 10 actions -> data/raw/news_titles.parquet
+  1. extract : filtre les CSV FNSPID (All_external 5,7 Go + nasdaq_exteral_data 23 Go) sur les 10 actions
+               -> data/raw/news_titles.parquet
   2. score   : ProsusAI/finbert sur les titres (GPU) -> data/raw/news_scored.parquet
   3. daily   : agrégation par jour de bourse -> data/snapshot/news_daily.csv.gz (versionné, petit)
 Ensuite tout est hors-ligne : `augment(ds)` ajoute les features news au dataset "stocks".
@@ -11,7 +12,7 @@ publiée à l'instant u (converti en America/New_York) est rattachée au premier
 u < 16h00 ET le jour t. Une news datée sans heure (00:00:00 UTC exactement) est supposée publiée en fin de
 journée : on la rattache au jour de bourse strictement après sa date (conservateur).
 
-Usage : python -m src.data.news extract FNSPID.csv | score [--batch 256] | daily
+Usage : python -m src.data.news extract A.csv [B.csv ...] | score [--batch 256] | daily
 """
 import sys
 from pathlib import Path
@@ -27,15 +28,22 @@ SCORED = ROOT / "data" / "raw" / "news_scored.parquet"
 DAILY = ROOT / "data" / "snapshot" / "news_daily.csv.gz"
 HALF_LIFE = 3  # jours de bourse (cadrage)
 FINBERT = "ProsusAI/finbert"
+ALIASES = {"GOOG": "GOOGL", "FB": "META"}  # anciens symboles / autre classe d'actions -> ticker de l'univers
 
 
-def extract(csv_path, tickers=STOCKS, out=TITLES, chunksize=500_000):
+def extract(csv_paths, tickers=STOCKS, out=TITLES, chunksize=500_000):
     parts = []
-    for c in pd.read_csv(csv_path, usecols=["Date", "Article_title", "Stock_symbol"], chunksize=chunksize):
-        parts.append(c[c["Stock_symbol"].isin(tickers)])
+    for path in csv_paths:
+        for c in pd.read_csv(path, usecols=["Date", "Article_title", "Stock_symbol"], chunksize=chunksize, dtype=str):
+            c["Stock_symbol"] = c["Stock_symbol"].replace(ALIASES)
+            parts.append(c[c["Stock_symbol"].isin(tickers)])
     df = pd.concat(parts).rename(columns={"Date": "time", "Article_title": "title", "Stock_symbol": "ticker"})
-    df = df.dropna().drop_duplicates(["time", "title", "ticker"])
-    df["time"] = pd.to_datetime(df["time"], utc=True)
+    df = df.dropna()
+    df["time"] = pd.to_datetime(df["time"], utc=True, errors="coerce")  # quelques dates corrompues
+    df = df.dropna()
+    # même article présent dans les deux fichiers (horodatages parfois différents) : un par jour, titre et ticker
+    df = df.assign(day=df["time"].dt.date).sort_values("time").drop_duplicates(["ticker", "title", "day"])
+    df = df.drop(columns="day")
     out.parent.mkdir(parents=True, exist_ok=True)
     df.sort_values("time").to_parquet(out, index=False)
     return df
@@ -141,7 +149,7 @@ def augment_stale(ds, lag=252):
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "extract":
-        d = extract(sys.argv[2])
+        d = extract(sys.argv[2:])
         print(d.groupby([d.time.dt.year, "ticker"]).size().unstack().fillna(0).astype(int).to_string())
     elif cmd == "score":
         b = int(sys.argv[sys.argv.index("--batch") + 1]) if "--batch" in sys.argv else 256
