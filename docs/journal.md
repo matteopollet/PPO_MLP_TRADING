@@ -121,9 +121,9 @@ cadrage qui demandait vraiment un GPU : l'extension news (Exp. 6c).
 - Contrôle « agent moins bridé » (τ = 1, bande 10 %) : les news le font trader 32 à 42 % de plus et coûtent
   0,02 à 0,03 de Sharpe. Le résultat nul ne vient donc pas des contraintes d'action.
 
-## Étape 7 — Phase 4 : 30 seeds et recherche d'hyperparamètres (4-5 déc. 2026)
+## Étape 7 — Phase 4 : 30 seeds et recherche d'hyperparamètres (4-5 déc. 2026) (PR #7)
 
-**Commits :** `f03778d` → `47de70e` (branche `feat/phase4-robust-stats`)
+**Commits :** `f03778d` → `345f76e`, fusion `a693efc`
 
 Les conclusions de la Phase 2 reposaient sur 5 seeds et des écarts « à environ un écart-type ». On les a refaites
 sur le serveur de l'école, avec assez de seeds pour trancher et en optimisant les hyperparamètres.
