@@ -13,7 +13,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      # torch CPU (évite ~2 Go de CUDA) ; le reste depuis requirements.txt
-      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -r requirements.txt
+      # torch CPU à la version du lock (évite ~2 Go de CUDA) ; le reste en versions exactes depuis requirements.lock
+      - run: pip install "$(grep '^torch==' requirements.lock)" --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.lock
       - run: pytest -q tests
