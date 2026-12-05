@@ -2,7 +2,7 @@
 PY ?= .venv/bin/python
 TORCH := $(shell grep '^torch==' requirements.lock)
 
-.PHONY: install test smoke reports final
+.PHONY: install test smoke reports final paper
 
 install:
 	python3.12 -m venv .venv
@@ -27,3 +27,7 @@ reports:
 # (python -m experiments.<exp>), plusieurs heures chacune sur le serveur de l'école.
 final:
 	$(PY) -m experiments.final_test
+
+# paper trading : un pas quotidien (télécharge Yahoo + FRED) ; registre et tableau de bord dans paper/ (non versionnés)
+paper:
+	$(PY) -m experiments.paper_trading --backfill 2026-01-01

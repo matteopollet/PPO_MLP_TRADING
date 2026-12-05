@@ -54,8 +54,9 @@ def _rsi(close, n=14):
     return 100 - 100 / (1 + up / dn)
 
 
-def build_dataset(start="2010-01-01", end=None, refresh=False, universe="etf") -> dict:
-    (TICKERS, u_end), snap = UNIVERSES[universe], _snapshot(universe)
+def build_dataset(start="2010-01-01", end=None, refresh=False, universe="etf", snapshot=None) -> dict:
+    """snapshot : chemin du .csv.gz à utiliser à la place du snapshot versionné (paper trading)."""
+    (TICKERS, u_end), snap = UNIVERSES[universe], Path(snapshot) if snapshot else _snapshot(universe)
     end = end or u_end
     if refresh or not snap.exists():
         snap.parent.mkdir(parents=True, exist_ok=True)
