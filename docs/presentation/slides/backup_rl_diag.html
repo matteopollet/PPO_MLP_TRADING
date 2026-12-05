@@ -1,0 +1,25 @@
+<section id="backup_rl_diag" class="alt">
+<p class="eyebrow">Backup Q&amp;A · Diagnostic technique RL</p>
+<h2 style="margin-bottom:36px">Quatre verrous structurels identifiés dans la boucle RL</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:32px 48px">
+<div class="box key in" style="--i:0">
+<h3 style="font-size:32px; color:#7F5A1C">1. Action bornée · Box(−1,1) + softmax(a/2)</h3>
+<p style="font-size:24px; margin-top:8px">Avec a<sub>i</sub> ∈ [−1, 1] et τ = 2, chaque poids est mathématiquement contraint à <b style="color:#161B26">w<sub>i</sub> ∈ [3,55 %, 21,37 %]</b> (ratio max e<sup>1</sup> ≈ 2,72). L’agent ne peut ni sortir complètement d’un actif ni concentrer son portefeuille.</p>
+</div>
+<div class="box key in" style="--i:1">
+<h3 style="font-size:32px; color:#7F5A1C">2. Bande morte · trade_band = 0,20</h3>
+<p style="font-size:24px; margin-top:8px">Aucun ordre n’est passé tant que l’écart L1 reste sous 0,20. Combiné à τ = 2, <b style="color:#161B26">99,4 % des jours de test ont un turnover nul</b>&#160;: la politique est quasi gelée après le premier rééquilibrage.</p>
+</div>
+<div class="box in" style="--i:2">
+<h3 style="font-size:32px; color:#161B26">3. Fin d’épisode · terminated vs truncated</h3>
+<p style="font-size:24px; margin-top:8px">Retourner <b style="color:#161B26">terminated=True</b> au bout de 252 jours coupe le bootstrapping de V(s<sub>T</sub>) dans GAE comme un état absorbant de valeur nulle, au lieu de <b style="color:#161B26">truncated=True</b> pour un horizon fini.</p>
+</div>
+<div class="box in" style="--i:3">
+<h3 style="font-size:32px; color:#161B26">4. Covariate shift macro · dgs3mo / t10y2y</h3>
+<p style="font-size:24px; margin-top:8px">Train (2011–2018)&#160;: taux proches de 0 % et courbe positive. Test (2022–2026)&#160;: <b style="color:#161B26">dgs3mo &gt; 5 %</b> et inversion durable de <b style="color:#161B26">t10y2y</b>, décalant les entrées hors du domaine appris.</p>
+</div>
+</div>
+<p class="small in" style="--i:4; margin-top:28px; color:#4A5160"><b style="color:#161B26">Pistes correctives identifiées&#160;:</b> actions non bornées ou Dirichlet, coût intégré sans bande figée, <code style="font-family:monospace">truncated=True</code> conforme Gymnasium, et signaux d’alpha réellement prédictifs.</p>
+<div class="foot"><p>Backup Q&amp;A · Diagnostic RL</p><p class="num"></p></div>
+<aside>Ce diagnostic résume les quatre verrous techniques mis au jour lors de l’audit du projet. Premier verrou : la combinaison Box(-1,1) et softmax(a/2) enferme mécaniquement chaque poids entre 3,55 % et 21,37 %, rendant impossible le désinvestissement complet ou la concentration. Deuxième verrou : la bande de non-rebalancement à 0,20 bloque 99,4 % des trades quotidiens en test, ce qui fige la politique et explique le R² de 0,9987 avec le 1/N. Troisième verrou : un bug subtil mais classique en RL à horizon fini — l’environnement renvoie terminated=True au lieu de truncated=True à la fin des 252 jours, ce qui empêche PPO de bootstrapper la valeur terminale. Quatrième verrou : un fort covariate shift macroéconomique sur les taux courts (dgs3mo) et la pente des taux (t10y2y) entre la décennie de taux zéro (2011–2018) et le cycle de resserrement 2022–2026.</aside>
+</section>
