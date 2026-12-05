@@ -94,6 +94,7 @@ PPO_MLP_TRADING/
 .venv/bin/python -m experiments.exp_dissection                                   # Dissection post-hoc + règle VIX (checkpoints requis)
 ```
 Les scripts de Phase 2 (`exp2` à `exp6`, `final_test`) lancent par défaut 5 seeds en parallèle (1 process par run), et les scripts de Phase 3/4 (`exp6c_news`, `exp7_seeds`, `final_test --seeds 30`, `exp8_hpo`) utilisent **30 seeds** ; tous écrivent dans `experiments/results/<exp>/`.
+**Traçabilité :** chaque run lancé via `experiments/runner.py` écrit à côté de son checkpoint un manifeste `checkpoints/<exp>/<config>_s<seed>.json` (commit git + état « dirty », date UTC, config résolue, seed, timesteps, SHA-256 des snapshots `data/snapshot/`, versions de Python/torch/SB3/gymnasium/numpy/pandas, machine, métriques par split), et chaque expérience un `experiments/results/<exp>/manifest.json` (commit, configs, seeds, splits, hash des données) : un résultat se rattache ainsi à son code et à ses données exacts.
 Durées indicatives (12 cœurs) : Exp. 2 ≈ 3 min/tour, Exp. 3 et 4 ≈ 13 min (LSTM), Exp. 5 ≈ 1 min, final < 1 min, Exp. 6 ≈ 3 min.
 Exp. 6c (120 runs) ≈ 20 min sur le serveur (quota de 18 CPU). Exp. 7 et 8 se lancent aussi sur le serveur.
 
