@@ -39,7 +39,10 @@ from src.train import SPLITS, make_env, split_bounds
 EXP = "exp11_synthetic_ic"
 OUT = RESULTS / EXP
 ICS = (0.0, 0.02, 0.05, 0.10)
-RULE_ICS = (0.0, 0.01, 0.02, 0.03, 0.05, 0.075, 0.10)  # la règle ne coûte rien : grille plus fine
+# IC élevés (--ext) : à IC <= 0,10 aucun agent ne décolle, on cherche où l'apprentissage commence
+EXT_ICS = (0.20, 0.30, 0.50)
+EXT = OUT / "ic_ext"
+RULE_ICS = (0.0, 0.01, 0.02, 0.03, 0.05, 0.075, 0.10, 0.20, 0.30, 0.50)  # la règle ne coûte rien : grille plus fine
 HORIZON = 5
 SIGNAL_SEED = 2026
 FEE = 0.001
@@ -81,7 +84,7 @@ def _key(ic):
 
 
 # fonctions de features adressables par runner.load_ds("experiments.exp11_synthetic_ic:ic050")
-for _ic in sorted(set(ICS) | set(RULE_ICS)):
+for _ic in sorted(set(ICS) | set(EXT_ICS) | set(RULE_ICS)):
     globals()[_key(_ic)] = partial(add_signal, ic=_ic)
 
 
@@ -104,9 +107,9 @@ def method_name(method, ic):
     return f"{method} | IC={ic:.3f}"
 
 
-def ppo_configs():
+def ppo_configs(ics=ICS):
     cfgs = {}
-    for ic in ICS:
+    for ic in ics:
         feat = f"experiments.exp11_synthetic_ic:{_key(ic)}"
         cfgs[method_name("PPO BASE", ic)] = variant(features=feat)
         cfgs[method_name("PPO LOOSE", ic)] = variant(features=feat, env_kwargs=LOOSE_ENV)
@@ -154,19 +157,20 @@ def _bptt_job(ic, seed, cfg):
     return out
 
 
-def run_bptt(seeds, n_jobs):
+def run_bptt(seeds, n_jobs, ics=ICS, out=OUT):
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
 
     from experiments.exp9_bptt import load_best_config
     from experiments.runner import _init
     _, cfg = load_best_config()
-    jobs = [(ic, s, cfg) for ic in ICS for s in range(seeds)]
+    out.mkdir(parents=True, exist_ok=True)
+    jobs = [(ic, s, cfg) for ic in ics for s in range(seeds)]
     with ProcessPoolExecutor(n_jobs, mp_context=get_context("spawn"), initializer=_init) as pool:
         res = list(pool.map(_bptt_job, *zip(*jobs)))
     for split in ("val", "test"):
-        pd.DataFrame([r[split][0] for r in res]).to_csv(OUT / f"bptt_metrics_{split}.csv", index=False)
-        np.savez_compressed(OUT / f"bptt_curves_{split}.npz",
+        pd.DataFrame([r[split][0] for r in res]).to_csv(out / f"bptt_metrics_{split}.csv", index=False)
+        np.savez_compressed(out / f"bptt_curves_{split}.npz",
                             **{f"{r[split][0]['config']}|s{r[split][0]['seed']}": r[split][1] for r in res})
 
 
@@ -178,10 +182,12 @@ def _ret(v):
 def _load(split):
     """Toutes les lignes (seeds + baselines + règle) et les rendements journaliers par méthode/IC (ensemble des seeds)."""
     frames, curves = [], {}
-    for m, c in ((f"metrics_{split}.csv", f"curves_{split}.npz"), (f"bptt_metrics_{split}.csv", f"bptt_curves_{split}.npz")):
-        if (OUT / m).exists():
-            frames.append(pd.read_csv(OUT / m))
-            z = np.load(OUT / c)
+    for d, m, c in ((d, *f) for d in (OUT, EXT) for f in ((f"metrics_{split}.csv", f"curves_{split}.npz"),
+                                                            (f"bptt_metrics_{split}.csv", f"bptt_curves_{split}.npz"))):
+        if (d / m).exists():
+            df_m = pd.read_csv(d / m)
+            frames.append(df_m if d == OUT else df_m[df_m.config.str.contains(" | IC=", regex=False)])
+            z = np.load(d / c)
             for k in z.files:
                 if k != "t":
                     curves.setdefault(k.rsplit("|", 1)[0], []).append(_ret(z[k]))
@@ -233,7 +239,7 @@ def report():
     cmp_rows = []
     for split in ("val", "test"):
         df, _ = _load(split)
-        for ic in ICS:
+        for ic in ICS + EXT_ICS:
             base = df[df.config == method_name("PPO BASE", ic)].Sharpe.to_numpy()
             for other in ("PPO LOOSE", "BPTT-MLP"):
                 x = df[df.config == method_name(other, ic)].Sharpe.to_numpy()
@@ -292,14 +298,16 @@ if __name__ == "__main__":
     ap.add_argument("--stage", choices=("ppo", "bptt", "rule", "all"), default="all")
     ap.add_argument("--seeds", type=int, default=30)
     ap.add_argument("--n-jobs", type=int, default=default_jobs())
+    ap.add_argument("--ext", action="store_true", help="IC élevés (EXT_ICS) dans results/exp11_synthetic_ic/ic_ext")
     ap.add_argument("--report-only", action="store_true")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if not a.report_only:
         if a.stage in ("ppo", "all"):
-            run_configs(EXP, ppo_configs(), a.seeds, ("val", "test"), a.n_jobs, fee=FEE)
+            run_configs(f"{EXP}/ic_ext" if a.ext else EXP, ppo_configs(EXT_ICS if a.ext else ICS), a.seeds,
+                        ("val", "test"), a.n_jobs, fee=FEE)
         if a.stage in ("bptt", "all"):
-            run_bptt(a.seeds, a.n_jobs)
+            run_bptt(a.seeds, a.n_jobs, *((EXT_ICS, EXT) if a.ext else (ICS, OUT)))
         if a.stage in ("rule", "all"):
             run_rule()
     report()
