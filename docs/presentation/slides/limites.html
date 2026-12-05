@@ -5,7 +5,7 @@
 <div class="col">
 <h3>Limites</h3>
 <div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">Compromis central.</b> Un τ élevé stabilise l’agent mais borne son écart au 1/N.</p></div>
-<div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">Signal faible.</b> Ni nos features ni les news ne prédisent les rendements tradables, quel que soit le modèle.</p></div>
+<div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">Signal faible.</b> Ni nos features, ni les news, ni les facteurs de prix classiques ne dépassent nettement le seuil d’IC (≈ 0,02–0,07) net de frais.</p></div>
 <div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">Recherche bornée.</b> 60 jeux d’hyperparamètres à 2 seeds, sur PPO seulement ; SAC a reçu moins de pas.</p></div>
 </div>
 <div class="col">
@@ -16,5 +16,5 @@
 </div>
 </div>
 <div class="foot"><p>Allocation de portefeuille par RL</p><p class="num"></p></div>
-<aside>Le compromis central de notre approche confirmatoire : le softmax à haute température rend l’agent stable, mais l’empêche aussi de beaucoup s’écarter du 1/N. Deuxième limite, plus fondamentale et confirmée par la Phase 5 : nos variables journalières ne contiennent pas d’alpha net de frais — LightGBM, FinBERT et le gradient exact BPTT (Exp. 9) convergent vers le même diagnostic. Les news FinBERT arrivent trop tard faute d’horodatage à la minute. Quant à l’ensemble glissant de Yang et al. (2020) initialement prévu au cadrage, il a finalement été implémenté et évalué en Phase 5 (Exp. 10), où il souffre d’un fort retard structurel face à Meta-PPO et aux mix statiques. Ce qu’il reste hors périmètre : des news horodatées à la minute, des signaux fondamentaux ou intraday, et le MVP mono-actif sauté dès le départ.</aside>
+<aside>Le compromis central de notre approche confirmatoire : le softmax à haute température rend l’agent stable, mais l’empêche aussi de beaucoup s’écarter du 1/N. Deuxième limite, plus fondamentale et confirmée par la Phase 5 : nos variables journalières ne contiennent pas d’alpha net de frais — LightGBM, FinBERT et le gradient exact BPTT (Exp. 9) convergent vers le même diagnostic. Les news FinBERT arrivent trop tard faute d’horodatage à la minute. La Phase 7 le chiffre : le seuil d’IC pour égaler le 1/N va de 0,024 à 0,069 selon l’univers et l’horizon, et les facteurs de prix classiques sont au mieux à ce niveau ; l’univers large50 a en plus un biais du survivant (actions encore cotées), qui gonfle le 1/N comme la règle. Quant à l’ensemble glissant de Yang et al. (2020) initialement prévu au cadrage, il a finalement été implémenté et évalué en Phase 5 (Exp. 10), où il souffre d’un fort retard structurel face à Meta-PPO et aux mix statiques. Ce qu’il reste hors périmètre : des news horodatées à la minute, des signaux fondamentaux ou intraday, et le MVP mono-actif sauté dès le départ.</aside>
 </section>
