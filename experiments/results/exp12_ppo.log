@@ -1,0 +1,257 @@
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+
+=== exp12_ic_breadth/ppo_large50_h5 / val ===
+                                             Sharpe        Sortino         Calmar           CAGR    Max Drawdown Turnover (ann.)
+config                                                                                                                          
+PPO BASE | IC=0.050                   0.892 ± 0.025  1.256 ± 0.039  0.604 ± 0.024  0.202 ± 0.007  -0.334 ± 0.003   0.579 ± 0.078
+PPO BASE | IC=0.100                   0.885 ± 0.016  1.244 ± 0.025  0.595 ± 0.016    0.2 ± 0.005  -0.336 ± 0.003   0.561 ± 0.053
+PPO BASE | IC=0.200                   0.883 ± 0.019   1.243 ± 0.03   0.596 ± 0.02  0.199 ± 0.005  -0.335 ± 0.004   0.573 ± 0.064
+PPO BASE | IC=0.000                   0.883 ± 0.023   1.24 ± 0.036  0.592 ± 0.023  0.199 ± 0.007  -0.335 ± 0.003   0.568 ± 0.079
+1/N mensuel                             0.879 ± 0.0    1.236 ± 0.0    0.584 ± 0.0    0.201 ± 0.0    -0.345 ± 0.0     0.934 ± 0.0
+Risk parity inverse-vol 60j             0.872 ± 0.0    1.221 ± 0.0    0.569 ± 0.0    0.189 ± 0.0    -0.332 ± 0.0     1.626 ± 0.0
+Markowitz min-variance (Ledoit-Wolf)    0.782 ± 0.0    1.076 ± 0.0    0.489 ± 0.0    0.157 ± 0.0    -0.321 ± 0.0     3.397 ± 0.0
+PPO LOOSE | IC=0.200                  0.757 ± 0.015   1.06 ± 0.022   0.48 ± 0.013  0.167 ± 0.004  -0.349 ± 0.004  32.839 ± 0.732
+PPO LOOSE | IC=0.050                  0.757 ± 0.018   1.06 ± 0.027   0.48 ± 0.016  0.167 ± 0.005  -0.348 ± 0.004  32.945 ± 0.875
+PPO LOOSE | IC=0.000                  0.754 ± 0.019  1.057 ± 0.028  0.479 ± 0.017  0.167 ± 0.005  -0.348 ± 0.005  33.002 ± 0.832
+PPO LOOSE | IC=0.100                  0.754 ± 0.017  1.057 ± 0.025  0.479 ± 0.015  0.167 ± 0.004  -0.348 ± 0.003  32.777 ± 0.921
+Momentum 12-1 top-3                     0.661 ± 0.0    0.953 ± 0.0    0.612 ± 0.0    0.181 ± 0.0    -0.296 ± 0.0      9.03 ± 0.0
+Aléatoire (moy. 20 seeds)              -0.171 ± 0.0    -0.23 ± 0.0   -0.134 ± 0.0   -0.056 ± 0.0    -0.411 ± 0.0   244.273 ± 0.0
+Cash                                            NaN            NaN            NaN    0.008 ± 0.0       0.0 ± 0.0       0.0 ± 0.0
+
+=== exp12_ic_breadth/ppo_large50_h5 / test ===
+                                             Sharpe        Sortino         Calmar           CAGR    Max Drawdown Turnover (ann.)
+config                                                                                                                          
+Momentum 12-1 top-3                     0.673 ± 0.0    1.002 ± 0.0    0.637 ± 0.0    0.221 ± 0.0    -0.347 ± 0.0     8.224 ± 0.0
+PPO BASE | IC=0.200                   0.666 ± 0.025  0.952 ± 0.037  0.788 ± 0.033  0.131 ± 0.004  -0.167 ± 0.004   0.507 ± 0.042
+PPO BASE | IC=0.100                   0.666 ± 0.026  0.951 ± 0.039   0.783 ± 0.03  0.131 ± 0.004  -0.168 ± 0.004   0.501 ± 0.039
+PPO BASE | IC=0.050                   0.664 ± 0.028  0.948 ± 0.042  0.784 ± 0.032  0.131 ± 0.004  -0.167 ± 0.003   0.495 ± 0.043
+PPO BASE | IC=0.000                     0.66 ± 0.02   0.943 ± 0.03  0.781 ± 0.031   0.13 ± 0.003  -0.167 ± 0.004   0.504 ± 0.036
+1/N mensuel                             0.647 ± 0.0    0.926 ± 0.0     0.76 ± 0.0     0.13 ± 0.0    -0.172 ± 0.0     0.856 ± 0.0
+Risk parity inverse-vol 60j             0.579 ± 0.0    0.827 ± 0.0    0.695 ± 0.0    0.116 ± 0.0    -0.166 ± 0.0     1.456 ± 0.0
+Markowitz min-variance (Ledoit-Wolf)     0.46 ± 0.0    0.651 ± 0.0    0.554 ± 0.0    0.095 ± 0.0    -0.171 ± 0.0     3.648 ± 0.0
+PPO LOOSE | IC=0.200                  0.435 ± 0.021  0.618 ± 0.031  0.523 ± 0.027  0.097 ± 0.003  -0.185 ± 0.005  31.837 ± 0.654
+PPO LOOSE | IC=0.100                   0.43 ± 0.025  0.611 ± 0.036   0.52 ± 0.024  0.096 ± 0.004  -0.185 ± 0.004  31.957 ± 0.707
+PPO LOOSE | IC=0.000                  0.429 ± 0.019  0.609 ± 0.027  0.515 ± 0.022  0.096 ± 0.003  -0.186 ± 0.005  32.037 ± 0.757
+PPO LOOSE | IC=0.050                   0.42 ± 0.028   0.597 ± 0.04  0.508 ± 0.028  0.094 ± 0.004  -0.186 ± 0.005    31.99 ± 0.82
+Aléatoire (moy. 20 seeds)              -1.076 ± 0.0    -1.43 ± 0.0    -0.24 ± 0.0   -0.117 ± 0.0    -0.485 ± 0.0   244.371 ± 0.0
+Cash                                            NaN            NaN            NaN    0.042 ± 0.0       0.0 ± 0.0       0.0 ± 0.0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+/home/docker/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:228: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 803: system has unsupported display driver / cuda driver combination (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+
+=== exp12_ic_breadth/ppo_large50_h21 / val ===
+                                             Sharpe        Sortino         Calmar           CAGR    Max Drawdown Turnover (ann.)
+config                                                                                                                          
+PPO BASE | IC=0.200                   0.893 ± 0.018   1.257 ± 0.03  0.605 ± 0.022  0.202 ± 0.005  -0.334 ± 0.004   0.596 ± 0.059
+PPO BASE | IC=0.050                    0.89 ± 0.025   1.254 ± 0.04  0.602 ± 0.026  0.202 ± 0.007  -0.335 ± 0.003   0.585 ± 0.053
+PPO BASE | IC=0.100                   0.888 ± 0.018  1.251 ± 0.027  0.601 ± 0.017  0.201 ± 0.005  -0.335 ± 0.003   0.563 ± 0.061
+PPO BASE | IC=0.000                   0.887 ± 0.018  1.248 ± 0.029    0.6 ± 0.023    0.2 ± 0.006  -0.334 ± 0.004   0.564 ± 0.043
+1/N mensuel                             0.879 ± 0.0    1.236 ± 0.0    0.584 ± 0.0    0.201 ± 0.0    -0.345 ± 0.0     0.934 ± 0.0
+Risk parity inverse-vol 60j             0.872 ± 0.0    1.221 ± 0.0    0.569 ± 0.0    0.189 ± 0.0    -0.332 ± 0.0     1.626 ± 0.0
+Markowitz min-variance (Ledoit-Wolf)    0.782 ± 0.0    1.076 ± 0.0    0.489 ± 0.0    0.157 ± 0.0    -0.321 ± 0.0     3.397 ± 0.0
+PPO LOOSE | IC=0.000                  0.759 ± 0.021   1.064 ± 0.03  0.483 ± 0.019  0.168 ± 0.005  -0.347 ± 0.004  33.024 ± 0.823
+PPO LOOSE | IC=0.050                  0.756 ± 0.022   1.06 ± 0.033  0.481 ± 0.019  0.167 ± 0.006  -0.348 ± 0.004  32.861 ± 0.909
+PPO LOOSE | IC=0.200                   0.752 ± 0.02   1.053 ± 0.03  0.478 ± 0.019  0.166 ± 0.005  -0.347 ± 0.005  32.758 ± 0.776
+PPO LOOSE | IC=0.100                  0.752 ± 0.019  1.053 ± 0.029  0.476 ± 0.017  0.166 ± 0.005  -0.349 ± 0.004  32.823 ± 0.849
+Momentum 12-1 top-3                     0.661 ± 0.0    0.953 ± 0.0    0.612 ± 0.0    0.181 ± 0.0    -0.296 ± 0.0      9.03 ± 0.0
+Aléatoire (moy. 20 seeds)              -0.171 ± 0.0    -0.23 ± 0.0   -0.134 ± 0.0   -0.056 ± 0.0    -0.411 ± 0.0   244.273 ± 0.0
+Cash                                            NaN            NaN            NaN    0.008 ± 0.0       0.0 ± 0.0       0.0 ± 0.0
+
+=== exp12_ic_breadth/ppo_large50_h21 / test ===
+                                             Sharpe        Sortino         Calmar           CAGR    Max Drawdown Turnover (ann.)
+config                                                                                                                          
+Momentum 12-1 top-3                     0.673 ± 0.0    1.002 ± 0.0    0.637 ± 0.0    0.221 ± 0.0    -0.347 ± 0.0     8.224 ± 0.0
+PPO BASE | IC=0.000                   0.664 ± 0.022  0.948 ± 0.032  0.781 ± 0.028  0.131 ± 0.003  -0.168 ± 0.003   0.499 ± 0.033
+PPO BASE | IC=0.100                   0.663 ± 0.024  0.947 ± 0.035  0.785 ± 0.027  0.131 ± 0.004  -0.167 ± 0.004   0.501 ± 0.045
+PPO BASE | IC=0.050                   0.662 ± 0.023  0.945 ± 0.034  0.784 ± 0.029  0.131 ± 0.004  -0.167 ± 0.004   0.515 ± 0.048
+PPO BASE | IC=0.200                   0.653 ± 0.025  0.932 ± 0.038  0.773 ± 0.025  0.129 ± 0.004  -0.167 ± 0.003   0.493 ± 0.048
+1/N mensuel                             0.647 ± 0.0    0.926 ± 0.0     0.76 ± 0.0     0.13 ± 0.0    -0.172 ± 0.0     0.856 ± 0.0
+Risk parity inverse-vol 60j             0.579 ± 0.0    0.827 ± 0.0    0.695 ± 0.0    0.116 ± 0.0    -0.166 ± 0.0     1.456 ± 0.0
+Markowitz min-variance (Ledoit-Wolf)     0.46 ± 0.0    0.651 ± 0.0    0.554 ± 0.0    0.095 ± 0.0    -0.171 ± 0.0     3.648 ± 0.0
+PPO LOOSE | IC=0.100                  0.429 ± 0.021  0.608 ± 0.031  0.513 ± 0.024  0.096 ± 0.003  -0.187 ± 0.005  31.779 ± 0.753
+PPO LOOSE | IC=0.050                  0.426 ± 0.026  0.604 ± 0.037  0.514 ± 0.027  0.095 ± 0.004  -0.186 ± 0.004   31.95 ± 0.777
+PPO LOOSE | IC=0.200                  0.425 ± 0.024  0.603 ± 0.035  0.513 ± 0.028  0.095 ± 0.004  -0.186 ± 0.005  31.744 ± 0.641
+PPO LOOSE | IC=0.000                  0.422 ± 0.029  0.599 ± 0.042  0.508 ± 0.031  0.095 ± 0.004  -0.187 ± 0.005    32.06 ± 0.65
+Aléatoire (moy. 20 seeds)              -1.076 ± 0.0    -1.43 ± 0.0    -0.24 ± 0.0   -0.117 ± 0.0    -0.485 ± 0.0   244.371 ± 0.0
+Cash                                            NaN            NaN            NaN    0.042 ± 0.0       0.0 ± 0.0       0.0 ± 0.0
+
+=== Seuils d'IC (règle oracle, κ choisi sur la val) ===
+universe  horizon  fee_bps split  κ (val, à IC=0,10)  IC gain vs 1/N > 0 (interp.)  IC exploité vs IC=0 (Holm, maj. tirages)  IC battant 1/N (Holm, maj. tirages)  IC gain vs 1/N > 0 (interp.) [κ=0,5]  IC exploité vs IC=0 (Holm, maj. tirages) [κ=0,5]  IC battant 1/N (Holm, maj. tirages) [κ=0,5]
+     etf        5        0  test                2.00                         0.000                                      0.01                                 0.15                                 0.003                                              0.01                                         0.15
+     etf        5        0   val                2.00                         0.022                                      0.01                                 0.30                                 0.023                                              0.01                                         0.20
+     etf        5        5  test                1.00                         0.034                                      0.01                                 0.20                                 0.038                                              0.01                                         0.15
+     etf        5        5   val                1.00                         0.059                                      0.01                                 0.30                                 0.059                                              0.01                                         0.20
+     etf        5       10  test                1.00                         0.069                                      0.01                                 0.30                                 0.074                                              0.01                                         0.20
+     etf        5       10   val                1.00                         0.093                                      0.01                                 0.30                                 0.094                                              0.01                                         0.30
+     etf        5       20  test                0.25                         0.140                                      0.01                                 0.30                                 0.145                                              0.01                                         0.30
+     etf        5       20   val                0.25                         0.157                                      0.01                                  NaN                                 0.163                                              0.01                                         0.30
+     etf       21        0  test                1.00                         0.000                                      0.01                                 0.30                                 0.000                                              0.01                                         0.20
+     etf       21        0   val                1.00                         0.000                                      0.01                                  NaN                                 0.000                                              0.01                                         0.30
+     etf       21        5  test                1.00                         0.011                                      0.01                                 0.30                                 0.011                                              0.01                                         0.30
+     etf       21        5   val                1.00                         0.010                                      0.01                                  NaN                                 0.013                                              0.01                                         0.30
+     etf       21       10  test                1.00                         0.030                                      0.01                                  NaN                                 0.030                                              0.01                                         0.30
+     etf       21       10   val                1.00                         0.023                                      0.01                                  NaN                                 0.027                                              0.01                                         0.30
+     etf       21       20  test                1.00                         0.066                                      0.01                                  NaN                                 0.066                                              0.01                                         0.30
+     etf       21       20   val                1.00                         0.048                                      0.01                                  NaN                                 0.054                                              0.01                                          NaN
+ large50        5        0  test                4.00                         0.003                                      0.01                                 0.15                                 0.004                                              0.01                                         0.04
+ large50        5        0   val                4.00                         0.000                                      0.01                                 0.15                                 0.001                                              0.01                                         0.06
+ large50        5        5  test                4.00                         0.021                                      0.01                                 0.15                                 0.022                                              0.01                                         0.06
+ large50        5        5   val                4.00                         0.017                                      0.01                                 0.15                                 0.022                                              0.01                                         0.08
+ large50        5       10  test                4.00                         0.040                                      0.01                                 0.15                                 0.041                                              0.01                                         0.08
+ large50        5       10   val                4.00                         0.037                                      0.01                                 0.20                                 0.042                                              0.01                                         0.15
+ large50        5       20  test                4.00                         0.076                                      0.01                                 0.20                                 0.077                                              0.01                                         0.15
+ large50        5       20   val                4.00                         0.077                                      0.01                                 0.20                                 0.082                                              0.01                                         0.15
+ large50       21        0  test                2.00                         0.009                                      0.01                                 0.15                                 0.011                                              0.01                                         0.09
+ large50       21        0   val                2.00                         0.010                                      0.01                                  NaN                                 0.011                                              0.01                                         0.15
+ large50       21        5  test                2.00                         0.016                                      0.01                                 0.15                                 0.018                                              0.01                                         0.10
+ large50       21        5   val                2.00                         0.020                                      0.01                                  NaN                                 0.021                                              0.01                                         0.15
+ large50       21       10  test                2.00                         0.024                                      0.01                                 0.20                                 0.026                                              0.01                                         0.15
+ large50       21       10   val                2.00                         0.030                                      0.01                                  NaN                                 0.032                                              0.01                                         0.20
+ large50       21       20  test                2.00                         0.038                                      0.01                                 0.20                                 0.042                                              0.01                                         0.15
+ large50       21       20   val                2.00                         0.049                                      0.01                                  NaN                                 0.052                                              0.01                                         0.20
+
+=== Loi fondamentale : pente de l'IR actif brut ===
+universe  horizon split  BR (paris/an)    √BR  pente IR/IC mesurée  efficacité (pente/√BR)  pente relative mesurée  pente relative prédite (√BR)
+     etf        5  test          504.0 22.450               14.228                   0.634                   1.000                         1.000
+     etf        5   val          504.0 22.450               11.946                   0.532                   1.000                         1.000
+     etf       21  test          120.0 10.954                6.515                   0.595                   0.458                         0.488
+     etf       21   val          120.0 10.954                5.669                   0.517                   0.475                         0.488
+ large50        5  test         2520.0 50.200               36.555                   0.728                   2.569                         2.236
+ large50        5   val         2520.0 50.200               30.252                   0.603                   2.532                         2.236
+ large50       21  test          600.0 24.495               18.935                   0.773                   1.331                         1.091
+ large50       21   val          600.0 24.495               13.984                   0.571                   1.171                         1.091
+
+=== Loi fondamentale : seuils relatifs à etf / H=5 ===
+universe  horizon  fee_bps split  IC gain vs 1/N > 0 (interp.)  seuil relatif mesuré  prédit 1/√BR  prédit 1/√(N·H)
+     etf        5        5  test                         0.038                 1.000         1.000            1.000
+     etf        5        5   val                         0.059                 1.000         1.000            1.000
+     etf        5       10  test                         0.074                 1.000         1.000            1.000
+     etf        5       10   val                         0.094                 1.000         1.000            1.000
+     etf        5       20  test                         0.145                 1.000         1.000            1.000
+     etf        5       20   val                         0.163                 1.000         1.000            1.000
+     etf       21        5  test                         0.011                 0.294         2.049            0.488
+     etf       21        5   val                         0.013                 0.226         2.049            0.488
+     etf       21       10  test                         0.030                 0.401         2.049            0.488
+     etf       21       10   val                         0.027                 0.285         2.049            0.488
+     etf       21       20  test                         0.066                 0.459         2.049            0.488
+     etf       21       20   val                         0.054                 0.328         2.049            0.488
+ large50        5        5  test                         0.022                 0.585         0.447            0.447
+ large50        5        5   val                         0.022                 0.372         0.447            0.447
+ large50        5       10  test                         0.041                 0.550         0.447            0.447
+ large50        5       10   val                         0.042                 0.448         0.447            0.447
+ large50        5       20  test                         0.077                 0.533         0.447            0.447
+ large50        5       20   val                         0.082                 0.505         0.447            0.447
+ large50       21        5  test                         0.018                 0.477         0.917            0.218
+ large50       21        5   val                         0.021                 0.364         0.917            0.218
+ large50       21       10  test                         0.026                 0.353         0.917            0.218
+ large50       21       10   val                         0.032                 0.336         0.917            0.218
+ large50       21       20  test                         0.042                 0.288         0.917            0.218
+ large50       21       20   val                         0.052                 0.318         0.917            0.218
+
+=== PPO (seeds) ===
+universe  horizon  fee_bps split   méthode   IC  n seeds  Sharpe (moy.)  Sharpe (std)  Sharpe 1/N  gain vs 1/N  Δ Sharpe vs IC=0  Turnover (ann.)  Memmel p vs 1/N  p Welch vs IC=0  Memmel p vs IC=0  Memmel p vs 1/N (Holm)  Memmel p vs IC=0 (Holm)  p Welch vs IC=0 (Holm)
+ large50        5     10.0   val  PPO BASE 0.00       30          0.883         0.023       0.879        0.003             0.000            0.568            0.878              NaN               NaN                     1.0                      NaN                     NaN
+ large50        5     10.0   val  PPO BASE 0.05       30          0.892         0.025       0.879        0.012             0.009            0.579            0.597            0.135             0.147                     1.0                    1.000                     1.0
+ large50        5     10.0   val  PPO BASE 0.10       30          0.885         0.016       0.879        0.006             0.003            0.561            0.789            0.565             0.548                     1.0                    1.000                     1.0
+ large50        5     10.0   val  PPO BASE 0.20       30          0.883         0.019       0.879        0.004             0.001            0.573            0.847            0.875             0.884                     1.0                    1.000                     1.0
+ large50        5     10.0   val PPO LOOSE 0.00       30          0.754         0.019       0.879       -0.125             0.000           33.002            0.000              NaN               NaN                     0.0                      NaN                     NaN
+ large50        5     10.0   val PPO LOOSE 0.05       30          0.757         0.018       0.879       -0.123             0.002           32.945            0.000            0.620             0.527                     0.0                    1.000                     1.0
+ large50        5     10.0   val PPO LOOSE 0.10       30          0.754         0.017       0.879       -0.125            -0.000           32.777            0.000            0.982             0.987                     0.0                    1.000                     1.0
+ large50        5     10.0   val PPO LOOSE 0.20       30          0.757         0.015       0.879       -0.122             0.003           32.839            0.000            0.521             0.455                     0.0                    1.000                     1.0
+ large50        5     10.0  test  PPO BASE 0.00       30          0.660         0.020       0.647        0.013             0.000            0.504            0.574              NaN               NaN                     1.0                      NaN                     NaN
+ large50        5     10.0  test  PPO BASE 0.05       30          0.664         0.028       0.647        0.017             0.003            0.495            0.488            0.596             0.539                     1.0                    1.000                     1.0
+ large50        5     10.0  test  PPO BASE 0.10       30          0.666         0.026       0.647        0.019             0.006            0.501            0.426            0.358             0.321                     1.0                    1.000                     1.0
+ large50        5     10.0  test  PPO BASE 0.20       30          0.666         0.025       0.647        0.020             0.006            0.507            0.420            0.285             0.253                     1.0                    1.000                     1.0
+ large50        5     10.0  test PPO LOOSE 0.00       30          0.429         0.019       0.647       -0.218             0.000           32.037            0.000              NaN               NaN                     0.0                      NaN                     NaN
+ large50        5     10.0  test PPO LOOSE 0.05       30          0.420         0.028       0.647       -0.226            -0.009           31.990            0.000            0.164             0.084                     0.0                    1.000                     1.0
+ large50        5     10.0  test PPO LOOSE 0.10       30          0.430         0.025       0.647       -0.217             0.001           31.957            0.000            0.884             0.861                     0.0                    1.000                     1.0
+ large50        5     10.0  test PPO LOOSE 0.20       30          0.435         0.021       0.647       -0.212             0.006           31.837            0.000            0.257             0.235                     0.0                    1.000                     1.0
+ large50       21     10.0   val  PPO BASE 0.00       30          0.887         0.018       0.879        0.007             0.000            0.564            0.736              NaN               NaN                     1.0                      NaN                     NaN
+ large50       21     10.0   val  PPO BASE 0.05       30          0.890         0.025       0.879        0.011             0.004            0.585            0.632            0.522             0.406                     1.0                    1.000                     1.0
+ large50       21     10.0   val  PPO BASE 0.10       30          0.888         0.018       0.879        0.009             0.002            0.563            0.690            0.709             0.710                     1.0                    1.000                     1.0
+ large50       21     10.0   val  PPO BASE 0.20       30          0.893         0.018       0.879        0.014             0.006            0.596            0.543            0.172             0.109                     1.0                    1.000                     1.0
+ large50       21     10.0   val PPO LOOSE 0.00       30          0.759         0.021       0.879       -0.120             0.000           33.024            0.000              NaN               NaN                     0.0                      NaN                     NaN
+ large50       21     10.0   val PPO LOOSE 0.05       30          0.756         0.022       0.879       -0.123            -0.003           32.861            0.000            0.591             0.375                     0.0                    1.000                     1.0
+ large50       21     10.0   val PPO LOOSE 0.10       30          0.752         0.019       0.879       -0.128            -0.008           32.823            0.000            0.148             0.079                     0.0                    0.944                     1.0
+ large50       21     10.0   val PPO LOOSE 0.20       30          0.752         0.020       0.879       -0.127            -0.007           32.758            0.000            0.183             0.082                     0.0                    0.944                     1.0
+ large50       21     10.0  test  PPO BASE 0.00       30          0.664         0.022       0.647        0.017             0.000            0.499            0.494              NaN               NaN                     1.0                      NaN                     NaN
+ large50       21     10.0  test  PPO BASE 0.05       30          0.662         0.023       0.647        0.015            -0.002            0.515            0.522            0.754             0.753                     1.0                    1.000                     1.0
+ large50       21     10.0  test  PPO BASE 0.10       30          0.663         0.024       0.647        0.016            -0.001            0.501            0.504            0.928             0.933                     1.0                    1.000                     1.0
+ large50       21     10.0  test  PPO BASE 0.20       30          0.653         0.025       0.647        0.006            -0.011            0.493            0.785            0.085             0.122                     1.0                    1.000                     1.0
+ large50       21     10.0  test PPO LOOSE 0.00       30          0.422         0.029       0.647       -0.225             0.000           32.060            0.000              NaN               NaN                     0.0                      NaN                     NaN
+ large50       21     10.0  test PPO LOOSE 0.05       30          0.426         0.026       0.647       -0.221             0.003           31.950            0.000            0.648             0.484                     0.0                    1.000                     1.0
+ large50       21     10.0  test PPO LOOSE 0.10       30          0.429         0.021       0.647       -0.218             0.006           31.779            0.000            0.344             0.166                     0.0                    1.000                     1.0
+ large50       21     10.0  test PPO LOOSE 0.20       30          0.425         0.024       0.647       -0.222             0.002           31.744            0.000            0.748             0.645                     0.0                    1.000                     1.0
+
+real	84m1.193s
+user	1438m12.453s
+sys	3m15.235s
+EXP12_RC=0

@@ -1,0 +1,227 @@
+{
+  "git_sha": null,
+  "git_dirty": null,
+  "timestamp_utc": "2026-12-05T17:53:31+00:00",
+  "hostname": "49f596fa3311",
+  "python": "3.12.3",
+  "versions": {
+    "torch": "2.14.1+cu126",
+    "stable-baselines3": "2.9.2",
+    "sb3-contrib": "2.9.2",
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "data_sha256": {
+    "market.csv.gz": "114e42a021d775c2740df1f91f9a00c0c04d66fefd3bed2ba17660174f72ceb8",
+    "market_large50.csv.gz": "6f17f77dc5c50045312aecaddb7ed56b0ba19cc6de45193713dcee287e8ea769",
+    "market_stocks.csv.gz": "4a51a6d07cb46977a678166c03746de09afbeefdd67cd488274d59a72daddb6f",
+    "news_daily.csv.gz": "c08072aa28364c6fdebbf1881dd47663413cd64efeb87719c04ac1d0f18c42b0"
+  },
+  "exp": "exp12_ic_breadth/ppo_large50_h21",
+  "configs": {
+    "PPO LOOSE | IC=0.000": {
+      "algo": "PPO",
+      "timesteps": 200000,
+      "env_kwargs": {
+        "reward": "log",
+        "tau": 1.0,
+        "trade_band": 0.05,
+        "turnover_penalty": 0.0,
+        "truncate": true,
+        "fee": 0.001
+      },
+      "policy_kwargs": {
+        "net_arch": [
+          64,
+          64
+        ],
+        "log_std_init": -1.0
+      },
+      "features": "experiments.exp12_ic_breadth:h21_ic000",
+      "universe": "large50"
+    },
+    "PPO BASE | IC=0.000": {
+      "algo": "PPO",
+      "timesteps": 200000,
+      "env_kwargs": {
+        "reward": "log",
+        "tau": 2.0,
+        "trade_band": 0.2,
+        "turnover_penalty": 0.005,
+        "fee": 0.001
+      },
+      "policy_kwargs": {
+        "net_arch": [
+          64,
+          64
+        ],
+        "log_std_init": -1.0
+      },
+      "features": "experiments.exp12_ic_breadth:h21_ic000",
+      "universe": "large50"
+    },
+    "PPO LOOSE | IC=0.050": {
+      "algo": "PPO",
+      "timesteps": 200000,
+      "env_kwargs": {
+        "reward": "log",
+        "tau": 1.0,
+        "trade_band": 0.05,
+        "turnover_penalty": 0.0,
+        "truncate": true,
+        "fee": 0.001
+      },
+      "policy_kwargs": {
+        "net_arch": [
+          64,
+          64
+        ],
+        "log_std_init": -1.0
+      },
+      "features": "experiments.exp12_ic_breadth:h21_ic050",
+      "universe": "large50"
+    },
+    "PPO BASE | IC=0.050": {
+      "algo": "PPO",
+      "timesteps": 200000,
+      "env_kwargs": {
+        "reward": "log",
+        "tau": 2.0,
+        "trade_band": 0.2,
+        "turnover_penalty": 0.005,
+        "fee": 0.001
+      },
+      "policy_kwargs": {
+        "net_arch": [
+          64,
+          64
+        ],
+        "log_std_init": -1.0
+      },
+      "features": "experiments.exp12_ic_breadth:h21_ic050",
+      "universe": "large50"
+    },
+    "PPO LOOSE | IC=0.100": {
+      "algo": "PPO",
+      "timesteps": 200000,
+      "env_kwargs": {
+        "reward": "log",
+        "tau": 1.0,
+        "trade_band": 0.05,
+        "turnover_penalty": 0.0,
+        "truncate": true,
+        "fee": 0.001
+      },
+      "policy_kwargs": {
+        "net_arch": [
+          64,
+          64
+        ],
+        "log_std_init": -1.0
+      },
+      "features": "experiments.exp12_ic_breadth:h21_ic100",
+      "universe": "large50"
+    },
+    "PPO BASE | IC=0.100": {
+      "algo": "PPO",
+      "timesteps": 200000,
+      "env_kwargs": {
+        "reward": "log",
+        "tau": 2.0,
+        "trade_band": 0.2,
+        "turnover_penalty": 0.005,
+        "fee": 0.001
+      },
+      "policy_kwargs": {
+        "net_arch": [
+          64,
+          64
+        ],
+        "log_std_init": -1.0
+      },
+      "features": "experiments.exp12_ic_breadth:h21_ic100",
+      "universe": "large50"
+    },
+    "PPO LOOSE | IC=0.200": {
+      "algo": "PPO",
+      "timesteps": 200000,
+      "env_kwargs": {
+        "reward": "log",
+        "tau": 1.0,
+        "trade_band": 0.05,
+        "turnover_penalty": 0.0,
+        "truncate": true,
+        "fee": 0.001
+      },
+      "policy_kwargs": {
+        "net_arch": [
+          64,
+          64
+        ],
+        "log_std_init": -1.0
+      },
+      "features": "experiments.exp12_ic_breadth:h21_ic200",
+      "universe": "large50"
+    },
+    "PPO BASE | IC=0.200": {
+      "algo": "PPO",
+      "timesteps": 200000,
+      "env_kwargs": {
+        "reward": "log",
+        "tau": 2.0,
+        "trade_band": 0.2,
+        "turnover_penalty": 0.005,
+        "fee": 0.001
+      },
+      "policy_kwargs": {
+        "net_arch": [
+          64,
+          64
+        ],
+        "log_std_init": -1.0
+      },
+      "features": "experiments.exp12_ic_breadth:h21_ic200",
+      "universe": "large50"
+    }
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "splits": [
+    "val",
+    "test"
+  ],
+  "n_jobs": 18,
+  "fee": 0.001,
+  "universe": "large50"
+}

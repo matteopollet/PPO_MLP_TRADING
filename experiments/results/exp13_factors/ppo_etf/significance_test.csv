@@ -1,0 +1,2 @@
+config,écart Sharpe,IC95 bas,IC95 haut,p Welch,p Mann-Whitney,p Welch (Holm)
+PPO LOOSE + mom_12_1 | etf,0.011,-0.0069,0.029,0.2488,0.2973,0.2488
