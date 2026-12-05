@@ -94,6 +94,7 @@ PPO_MLP_TRADING/
 .venv/bin/python -m experiments.exp_dissection                                   # Dissection post-hoc + règle VIX (checkpoints requis)
 ```
 Les scripts de Phase 2 (`exp2` à `exp6`, `final_test`) lancent par défaut 5 seeds en parallèle (1 process par run), et les scripts de Phase 3/4 (`exp6c_news`, `exp7_seeds`, `final_test --seeds 30`, `exp8_hpo`) utilisent **30 seeds** ; tous écrivent dans `experiments/results/<exp>/`.
+**Traçabilité :** chaque run lancé via `experiments/runner.py` écrit à côté de son checkpoint un manifeste `checkpoints/<exp>/<config>_s<seed>.json` (commit git + état « dirty », date UTC, config résolue, seed, timesteps, SHA-256 des snapshots `data/snapshot/`, versions de Python/torch/SB3/gymnasium/numpy/pandas, machine, métriques par split), et chaque expérience un `experiments/results/<exp>/manifest.json` (commit, configs, seeds, splits, hash des données) : un résultat se rattache ainsi à son code et à ses données exacts.
 Durées indicatives (12 cœurs) : Exp. 2 ≈ 3 min/tour, Exp. 3 et 4 ≈ 13 min (LSTM), Exp. 5 ≈ 1 min, final < 1 min, Exp. 6 ≈ 3 min.
 Exp. 6c (120 runs) ≈ 20 min sur le serveur (quota de 18 CPU). Exp. 7 et 8 se lancent aussi sur le serveur.
 
@@ -124,6 +125,13 @@ jupyter notebook notebooks/demo_trading_rl.ipynb
 ```
 *(Ou ouvrir `notebooks/demo_trading_rl.ipynb` dans JupyterLab / VS Code avec le noyau `.venv`, puis cliquer sur **Run All**.)*
 Le notebook lit directement les snapshots `.csv.gz` versionnés dans `data/snapshot/` ainsi que les tableaux/figures consolidés dans `experiments/results/` : il s'exécute **100 % hors-ligne**, sans accès réseau.
+
+### Reproductibilité
+
+- **Versions figées** : `requirements.txt` garde les plages lisibles, `requirements.lock` fixe chaque paquet (`==`, Python 3.12). La CI installe torch CPU à la version du lock puis `pip install -r requirements.lock`.
+- **Makefile** : `make install` (crée `.venv` depuis le lock), `make test`, `make smoke` (test de non-régression, quelques secondes), `make reports` (régénère tableaux et figures des Exp. 6c à 11 depuis les CSV de `experiments/results/`, sans réentraîner, < 30 s), `make final` (**réentraîne** l'évaluation finale, 5 seeds : ~35 s sur 12 cœurs, résultats identiques au bit près sur la même machine).
+- **Docker** : `docker build -t ppo-mlp-trading . && docker run --rm ppo-mlp-trading` lance les tests dans un Linux `python:3.12-slim` avec les versions du lock.
+- **Non-régression** (`tests/test_regression.py`) : mini PPO (seed 0, 2 048 pas) évalué sur la validation ; deux runs de même seed doivent donner exactement les mêmes métriques, et le Sharpe / la valeur finale doivent rester à 0,1 % (relatif) de `tests/regression_reference.json` (l'écart macOS / Linux mesuré est ~1e-6). Après un changement voulu : `UPDATE_REGRESSION=1 pytest tests/test_regression.py`.
 
 ---
 
