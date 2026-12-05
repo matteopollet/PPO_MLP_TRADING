@@ -54,7 +54,7 @@ PPO_MLP_TRADING/
 ├── experiments/                              # Scripts d'expériences (exp2 à exp11, exp_diagnostics, exp_dissection, final_test.py) & résultats
 ├── notebooks/
 │   └── demo_trading_rl.ipynb                 # Notebook de démo/rendu exécutable hors-ligne de bout en bout
-├── tests/                                    # Suite de 58 tests unitaires pytest (env, causalité, stats, BPTT, meta-env, signal synthétique), lancée en CI
+├── tests/                                    # Suite de 61 tests pytest (env, causalité, stats, BPTT, meta-env, signal synthétique, manifestes, non-régression), lancée en CI
 ├── requirements.txt                          # Dépendances Python exactes
 └── README.md
 ```
@@ -64,7 +64,7 @@ PPO_MLP_TRADING/
 ## État d'avancement
 
 - [x] Données : 10 ETFs + macro FRED CSV (`VIXCLS`, `DGS3MO`, `T10Y2Y`), features causales, snapshots hors-ligne `.csv.gz` (`src/data/dataset.py`)
-- [x] `PortfolioTradingEnv` & `MetaPortfolioEnv` + suite de **58 tests** pytest (GitHub Action `.github/workflows/tests.yml`) (`src/envs/`, `tests/`)
+- [x] `PortfolioTradingEnv` & `MetaPortfolioEnv` + suite de **61 tests** pytest + lint ruff (GitHub Action `.github/workflows/tests.yml`) (`src/envs/`, `tests/`)
 - [x] Métriques (dont DSR, PSR, Memmel, Politis–Romano), baselines 100 % NumPy (+ contrôles `1/11` et `Yang et al.`), graphiques (`src/eval/`)
 - [x] **Phase 2 terminée** : Exp. 2 à 6 (récompenses, algos, architectures, hybride LightGBM, robustesse frais & walk-forward), évaluation finale sur le test, notebook de démo
 - [x] **Phase 3 terminée** : extension news (FinBERT sur FNSPID), Exp. 6c (30 seeds + contrôle relâché), calculée sur le serveur GPU de l'école
@@ -75,7 +75,7 @@ PPO_MLP_TRADING/
 **Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md) · [docs/resultats_phase3.md](docs/resultats_phase3.md) (news) · [docs/resultats_phase4.md](docs/resultats_phase4.md) (30 seeds, HPO) · [docs/resultats_phase5.md](docs/resultats_phase5.md) (diagnostics, BPTT & méta-allocation) · [docs/resultats_phase6.md](docs/resultats_phase6.md) (contrôle positif & dissection) · Chronologie et décisions : [docs/journal.md](docs/journal.md)**
 
 ```bash
-.venv/bin/python -m pytest -q tests                      # 58 tests pytest
+.venv/bin/python -m pytest -q tests                      # 61 tests pytest
 .venv/bin/python -m experiments.exp2_rewards [--round2]  # Exp. 2 (val)
 .venv/bin/python -m experiments.exp3_algos               # Exp. 3 (val)
 .venv/bin/python -m experiments.exp4_architectures       # Exp. 4 (val)
