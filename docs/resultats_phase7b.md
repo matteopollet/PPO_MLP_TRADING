@@ -28,7 +28,8 @@ PPO (optionnel, cf. § 4) demande le serveur.
    négatif) et disparaît en test (−0,11).
 5. **Conséquence.** Les facteurs de prix documentés sont **au mieux au niveau du seuil** pour passer devant le 1/N, et
    loin des IC 0,20–0,30 dont PPO LOOSE a eu besoin en Exp. 11 pour exploiter un signal de façon significative. Le
-   stage PPO (§ 4) est fourni pour être complet, sur les ETFs seulement ; on n'en attend pas de gain significatif.
+   stage PPO (§ 4, ETFs, 30 seeds) le confirme : ajouter le momentum à PPO LOOSE donne +0,011 de Sharpe en test
+   (0,310 contre 0,299, p 0,25) et +0,013 en val (p 0,31), non significatif, très loin du 1/N (0,526).
 
 > **IC série temporelle vs IC en coupe.** Exp. 11 contrôle l'IC de Pearson **dans le temps**, actif par actif. Les
 > facteurs, eux, se mesurent **entre actifs** (Spearman en coupe, comme `realized_ic`, colonne « IC Spearman coupe »).
@@ -143,7 +144,7 @@ Memmel et Politis-Romano (2 000 bootstraps, blocs de 10 j), Holm par split sur l
 - Pour comparaison, la baseline de la Phase 1 « Momentum 12-1 top-3 » (concentrée sur 3 ETFs) fait 1,061 en val et
   0,567 en test (`final_30seeds`), elle aussi sans battre le 1/N de façon nette.
 
-## 4. Stage PPO (serveur, non lancé ici)
+## 4. Stage PPO (serveur VLab)
 
 Puisque le momentum 12-1 est le seul facteur à IC non trivial, et seulement sur les ETFs, on le donne à PPO LOOSE
 (config d'Exp. 11 : τ = 1, bande 5 %, sans pénalité de turnover, épisodes tronqués), en ajoutant 10 colonnes
@@ -167,16 +168,32 @@ python -m experiments.exp13_factors --report-only    # tableaux + significance_{
 Smoke local (1 seed, 8 192 pas, etf et large50, avec et sans facteur) : les 4 runs s'entraînent et s'évaluent sans
 erreur (~1,2 s chacun).
 
-### Résultats PPO
+### Résultats PPO (VLab, 30 seeds, 200k pas, 10 bps)
 
-> _À compléter après le run serveur : Sharpe moyen ± std (30 seeds) val / test pour « PPO LOOSE | etf » et « PPO
-> LOOSE + mom_12_1 | etf », écart, IC 95 % bootstrap, p Welch (`ppo_etf/significance_{val,test}.csv`)._
+Sorties : `experiments/results/exp13_factors/ppo_etf/` (métriques, courbes, manifeste,
+`significance_{val,test}.csv`), log brut `experiments/results/exp13_ppo_etf.log`.
 
-| Config | Sharpe val | Sharpe test | Turnover/an |
+| Config | Sharpe val | Sharpe test | Turnover/an (val · test) |
 |---|---|---|---|
-| PPO LOOSE (etf) | … | … | … |
-| PPO LOOSE + mom_12_1 (etf) | … | … | … |
-| Écart (p Welch) | … | … | |
+| PPO LOOSE (etf) | 1,000 ± 0,051 | 0,299 ± 0,038 | 27,7 · 29,1 |
+| PPO LOOSE + mom_12_1 (etf) | 1,013 ± 0,043 | 0,310 ± 0,035 | 26,7 · 28,4 |
+| Écart [IC 95 % bootstrap] | +0,013 [−0,011 ; +0,035] | +0,011 [−0,007 ; +0,029] | |
+| p Welch (Mann-Whitney) | 0,31 (0,35) | 0,25 (0,30) | |
+| *1/N mensuel* | *1,183* | *0,526* | *0,7 · 0,5* |
+| *Momentum 12-1 top-3 (baseline Phase 1)* | *1,061* | *0,567* | *6,4 · 6,5* |
+| *Règle tilt mom_12_1 (§ 3)* | *1,164* | *0,652* | *2,3 · 2,0* |
+
+Une seule comparaison par split : p Holm = p brut.
+
+- **Le facteur n'apporte rien de mesurable à PPO** : +0,01 de Sharpe en val comme en test, dans le bruit des seeds,
+  avec un intervalle de confiance qui contient 0. C'est exactement l'attendu d'après l'Exp. 11 (IC de coupe ≈ 0,05,
+  sous l'IC de coupe ≈ 0,12 auquel PPO LOOSE commençait à exploiter un signal).
+- **PPO LOOSE reste loin derrière les références simples**, avec ou sans le facteur : −0,22 en test et −0,17 à −0,18 en val
+  contre le 1/N, et la règle tilt non apprise *sur le même facteur* fait 0,652 en test, deux fois mieux que PPO. Le
+  facteur ne manque pas à l'agent ; l'agent ne sait pas s'en servir, et ses ~28 rotations/an coûtent plus que ce
+  que le facteur rapporte.
+- Le seul effet visible est un turnover un peu plus bas avec le facteur (−0,7 à −1,0 rotation/an), sans effet sur
+  le Sharpe.
 
 ## 5. Synthèse
 
@@ -185,7 +202,7 @@ erreur (~1,2 s chacun).
 | Un facteur de prix documenté atteint-il le seuil ? | **Au mieux à la limite** : momentum 12-1 sur ETFs, IC de coupe 0,05–0,07 en train et test (≈ seuil 0,05), mais 0,02 en val. |
 | Et sur 50 grandes actions ? | Non : tous ≤ 0,025, signe instable entre périodes. |
 | Une règle simple en tire-t-elle un gain significatif ? | Non : 0 comparaison sur 16 significative après Holm. |
-| Faut-il les donner à PPO ? | Seulement le momentum ETF, pour être complet ; Exp. 11 prévoit un gain nul à ce niveau d'IC. |
+| Faut-il les donner à PPO ? | Fait pour le momentum ETF : +0,011 de Sharpe en test (p 0,25), +0,013 en val (p 0,31), non significatif ; PPO LOOSE reste à 0,31 en test contre 0,526 pour le 1/N et 0,652 pour la règle sur le même facteur. |
 
 ### Reproduction
 

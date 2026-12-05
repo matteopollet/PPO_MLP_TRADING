@@ -1,7 +1,7 @@
 # Fiche soutenance — questions pièges et minutage
 
 Réponses courtes et chiffrées. Les sources sont entre parenthèses ; le détail est dans
-`docs/resultats_phase2.md` à `docs/resultats_phase6.md`.
+`docs/resultats_phase2.md` à `docs/resultats_phase7b.md`.
 
 ## 1. Minutage (hypothèse : 20 min de présentation + 10 min de questions)
 
@@ -82,12 +82,77 @@ Oui pour l'aléa d'entraînement : l'IC 95 % de l'écart de Sharpe passe de ±0,
 conclusions de la Phase 2 (5 seeds) ont été refaites à 30 seeds avec correction de Holm (Exp. 7). Mais 30 seeds ne
 réduisent pas l'aléa de *marché* : il n'y a qu'un seul historique, d'où Memmel, Politis–Romano et le DSR.
 
+### « `large50` a un biais du survivant. Vos chiffres sur 50 actions ne valent rien. »
+Le biais est réel, assumé et documenté (`src/data/dataset.py`) : on garde les 50 plus grosses capitalisations de fin
+2009 *encore cotées*, ce qui gonfle le 1/N actions (0,647 en test). Mais il touche de la même façon la stratégie et sa
+référence, et dans l'Exp. 12 le signal est **synthétique** : le seuil d'IC mesuré dépend des coûts et de la largeur,
+pas de la prime des titres. Pour les facteurs réels (Exp. 13), l'effet n'a pas de signe garanti ; on n'en tire qu'une
+conclusion négative (tous ≤ 0,025 d'IC), que le biais ne peut pas renverser en résultat positif solide. Pour un
+univers propre, il faudrait les compositions historiques de l'indice (payantes). (Phase 7A §5, Phase 7B §2)
+
+### « Pourquoi le seuil vient-il d'une règle oracle et pas de PPO ? »
+Parce qu'on veut séparer deux questions. « Le signal est-il exploitable net de frais ? » : la règle `w ∝ exp(κ·s)`
+connaît l'IC, son κ est choisi sur la val, elle ne peut pas mal apprendre ; c'est une **borne haute** de ce que le
+signal permet. « L'agent sait-il l'exploiter ? » : c'est PPO, mesuré ensuite contre cette borne. Définir le seuil
+avec PPO mélangerait la rareté de l'information et l'inefficacité de l'apprentissage. (Phase 6 §1, Phase 7A §1)
+
+### « La loi fondamentale dit qu'un horizon plus long réduit le nombre de paris. Pourquoi votre seuil baisse ? »
+IR ≈ IC·√BR avec BR = N·252/H : passer de 5 à 21 jours divise BR par 4,2, donc la loi « nue » prédit un seuil
+**multiplié par 2**. On mesure l'inverse : ×0,23 à ×0,46 (ETF, 10 bps : 0,069 → 0,030 en test). La loi nue ignore les
+frais : à H = 21 le turnover est divisé par ~4 (26 → 6,4 par an à κ fixe), donc le coût aussi. Seuil ≈ coût / pente
+∝ (1/H) / √(N/H) = 1/√(N·H) : bonne direction et bon ordre de grandeur. Le pouvoir prédictif suit bien √BR (pente
+IR/IC 0,46 mesurée pour 0,49 prédite) ; c'est le coût qui l'emporte. La largeur, elle, suit la loi : seuil ×0,4–0,6
+pour 1/√5 = 0,45 prédit. (Phase 7A §3)
+
+### « Sur 50 actions, PPO a un signal d'IC 0,20, quatre à huit fois le seuil. Pourquoi ne l'exploite-t-il pas ? »
+C'est le résultat, et on ne le maquille pas : Δ Sharpe vs IC = 0 ≤ 0,006 en test pour BASE comme pour LOOSE, aux deux
+horizons, aucun significatif, alors que l'oracle gagne +2,0 de Sharpe vs 1/N au même IC. BASE est sourd (cage
+τ = 2 / bande 20 %, déjà montré en Exp. 11). LOOSE tourne 32 fois par an quel que soit le signal. Hypothèses, **non
+testées** : observation de 455 dimensions et action de 51 avec le même budget de 200k pas ; chaque colonne de signal
+ne concerne qu'un poids sur 50 ; récompense de portefeuille bruitée par les 49 autres titres. Sur 10 ETFs, le même
+LOOSE tirait encore +0,031 d'un IC 0,20. Conclusion : en plus de la rareté de l'information, il y a une inefficacité
+d'apprentissage qui grandit avec l'univers. (Phase 7A §4)
+
+### « Vous comparez des IC de Pearson et de Spearman. C'est la même chose ? »
+Non. L'Exp. 11/12 contrôle un IC de **Pearson dans le temps**, actif par actif. Les facteurs (Exp. 13) se mesurent en
+**Spearman en coupe** (entre actifs, chaque jour). On a mesuré la conversion sur le signal synthétique, 10 ETFs, test :
+IC TS 0,10 → 0,055 en coupe, 0,20 → 0,12, 0,30 → 0,18 (`exp11_synthetic_ic/signal_ic_realized.csv`). Le seuil oracle
+0,09 correspond donc à ≈ 0,05 en coupe. C'est un repère approximatif : un signal de coupe n'apporte pas de timing de
+marché. (Phase 7B, encadré)
+
+### « Le paper trading n'a fait qu'un seul ordre en un an. À quoi sert-il ? »
+C'est le comportement attendu de la politique retenue : un quasi-1/N avec ~9 % de cash et une bande de non-trading de
+20 %. Le seul ordre est l'investissement initial du cash ; ensuite la dérive des prix ne sort jamais de la bande.
+Backfill 2026 (232 séances) : +8,9 % contre +10,3 % pour le 1/N mensuel. Le démonstrateur prouve que la politique
+**figée** tourne de bout en bout sur des données fraîches (téléchargement, contrôles de données, même code
+d'exécution que la recherche, registre idempotent, alertes), pas qu'elle gagne. (`docs/paper_trading.md`)
+
+### « Comment je vérifie un de vos chiffres ? »
+Trois niveaux. (1) Chaque dossier `experiments/results/<exp>/` a un `manifest.json` (commit git, configs, seeds, hash
+SHA-256 des snapshots, versions) et chaque run un manifeste à côté de son checkpoint. (2) `make reports` reconstruit
+tous les tableaux et figures des Exp. 6c à 13 depuis les CSV versionnés, sans réentraîner. (3) `make final` réentraîne
+l'évaluation finale (5 seeds, ~35 s) : résultats identiques au bit près sur la même machine. L'environnement est figé
+par `requirements.lock` (installé par la CI, `make install` et le `Dockerfile`), et `make smoke` vérifie qu'un mini
+PPO redonne le même Sharpe à 0,1 % près. Les runs 30 seeds se relancent sur le serveur avec les scripts
+`experiments/run_exp1{2,3}_server.sh`.
+
+### « Pas de fichiers de config YAML, pas de typage statique. Pourquoi ? »
+Les configs sont des dictionnaires Python (`experiments/best_config.py`, variantes par expérience) : versionnés avec le
+code, et la config **résolue** de chaque run est écrite dans son manifeste JSON. Un YAML ajouterait une couche sans
+rien tracer de plus. Pas de mypy : c'est un choix de temps sur du code numérique (NumPy / pandas, peu typé) ; la
+correction est gardée par 79 tests en CI (causalité, absence de look-ahead, comptabilité, non-régression PPO) et par
+ruff. C'est une limite assumée, pas un oubli.
+
 ### « Qu'est-ce que vous feriez avec plus de temps ? »
-Chercher un signal d'IC ≳ 0,1 avant d'optimiser l'agent : news horodatées à la minute, données fondamentales ou
-intraday. L'Exp. 11 donne le cahier des charges : sous IC ≈ 0,09, aucun agent ne peut battre le 1/N après frais.
+Deux chantiers. (1) Chercher un signal au-dessus du seuil : news horodatées à la minute, fondamentaux, intraday,
+sur un univers large et à horizon mensuel, où le seuil oracle tombe à IC ≈ 0,02–0,04 (Exp. 12). Les facteurs de prix
+classiques sont au niveau du seuil ou en dessous (Exp. 13). (2) Un agent plus efficace en échantillons : même à
+IC 0,20 sur 50 actions, PPO n'en tire rien (architecture partagée entre actifs, plus de pas, récompense relative au
+1/N : à tester).
 
 ## 3. Trois chiffres à retenir
 
 - **99,39 %** des jours sans ordre : l'agent a appris à ne pas trader.
 - **p = 0,314** (Memmel) : l'avance sur le 1/N n'est pas significative.
 - **IC ≈ 0,09** : seuil minimal pour exploiter un signal net de frais ; nos prédicteurs sont à ≈ 0.
+  Sur 50 actions à horizon mensuel, ce seuil tombe à ≈ 0,02–0,04, mais PPO n'exploite même pas un IC de 0,20.
