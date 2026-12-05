@@ -1,0 +1,32 @@
+<section id="hpo">
+<p class="eyebrow">Expérience 8 · Recherche d’hyperparamètres</p>
+<h2>60 réglages tirés au hasard : aucun ne fait mieux</h2>
+<div class="row" style="gap:96px">
+<div class="col">
+<h3>Classement en walk-forward 2019–2021</h3>
+<p style="margin-bottom:20px">Sharpe moyen, 2 seeds par année, test jamais touché.</p>
+<table style="font-size:26px">
+<tr><th style="text-align:left">Rang</th><th style="text-align:left">Config</th><th style="text-align:right">Sharpe</th><th style="text-align:right">Taux d’appr.</th></tr>
+<tr><td>1</td><td>t033</td><td style="text-align:right">1,745</td><td style="text-align:right">1·10⁻⁵</td></tr>
+<tr><td>2</td><td>t045</td><td style="text-align:right">1,738</td><td style="text-align:right">1,1·10⁻⁵</td></tr>
+<tr><td>3</td><td>t037</td><td style="text-align:right">1,738</td><td style="text-align:right">1,5·10⁻⁴</td></tr>
+<tr><td>4</td><td>t019</td><td style="text-align:right">1,736</td><td style="text-align:right">1,8·10⁻⁵</td></tr>
+<tr class="hl"><td style="color:#7F5A1C">5</td><td style="color:#7F5A1C">Config retenue</td><td style="text-align:right; color:#7F5A1C">1,735</td><td style="text-align:right; color:#7F5A1C">3·10⁻⁴</td></tr>
+<tr><td></td><td>1/N</td><td style="text-align:right">1,734</td><td style="text-align:right">—</td></tr>
+<tr style="color:#8A8F98"><td>61</td><td>t043</td><td style="text-align:right">0,724</td><td style="text-align:right">9,6·10⁻⁴</td></tr>
+</table>
+</div>
+<div class="col">
+<h3>Le gagnant, revu avec 30 seeds</h3>
+<p style="margin-bottom:20px">Écart de Sharpe de t033 face à la config retenue.</p>
+<table style="font-size:28px">
+<tr><th style="text-align:left">Période</th><th style="text-align:right">Écart</th><th style="text-align:right">IC 95 %</th><th style="text-align:right">p</th></tr>
+<tr><td>Validation</td><td style="text-align:right">−0,007</td><td style="text-align:right">[−0,021 ; +0,006]</td><td style="text-align:right">0,33</td></tr>
+<tr><td>Test</td><td style="text-align:right">−0,002</td><td style="text-align:right">[−0,014 ; +0,010]</td><td style="text-align:right">0,76</td></tr>
+</table>
+<p style="margin-top:40px">Seul le <b style="color:#161B26">taux d’apprentissage</b> compte (corrélation de rang −0,60) : trop élevé, l’agent se met à trader. Le pire réglage renouvelle son portefeuille 130 fois par an.</p>
+</div>
+</div>
+<div class="foot"><p>Recherche aléatoire, 12 hyperparamètres (Bergstra et Bengio, 2012)</p><p class="num"></p></div>
+<aside>Dernière vérification : et si notre configuration était simplement mal réglée ? On a tiré 60 jeux d’hyperparamètres au hasard, taux d’apprentissage, température, réseau, gamma, et on a jugé chacun en walk-forward sur 2019 à 2021, sans toucher au test. Notre configuration arrive cinquième sur 61, à moins d’un centième de Sharpe du premier, et à égalité avec le 1/N. Les dix premiers tiennent en deux centièmes : c’est du bruit. D’ailleurs, quand on réentraîne le gagnant avec 30 seeds, il fait exactement jeu égal avec notre configuration, en validation comme en test. Le seul réglage qui compte est le taux d’apprentissage, et toujours pour la même raison : trop élevé, l’agent s’éloigne du 1/N et paie des frais. Notre configuration n’était pas un réglage chanceux, elle est sur un plateau.</aside>
+</section>
