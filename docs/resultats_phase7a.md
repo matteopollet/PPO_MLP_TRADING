@@ -15,7 +15,7 @@ paris indépendants par an.
 
 Étude **exploratoire**, comme les Phases 5–6 : rien ne change dans le code des Phases 1–4 ni dans l'Exp. 11 (l'Exp. 12
 importe son signal et sa règle). Script : `experiments/exp12_ic_breadth.py`. Données :
-`experiments/results/exp12_ic_breadth/`. L'étage oracle tourne en ~2 min sur 4 cœurs ; l'étage PPO est sur le serveur.
+`experiments/results/exp12_ic_breadth/`. L'étage oracle tourne en ~2 min sur 4 cœurs ; l'étage PPO (480 runs) a pris 84 min sur le serveur VLab.
 
 ## Message principal
 
@@ -38,6 +38,10 @@ importe son signal et sa règle). Script : `experiments/exp12_ic_breadth.py`. Do
    faut un IC d'environ **0,025** pour égaler le 1/N et **0,15–0,20** pour le battre de façon démontrable sur 4 ans.
    Les prédicteurs du projet sont à IC ≈ 0 : la conclusion « le verrou est l'information » tient, mais l'élargissement
    de l'univers est le levier qui rapproche le plus le seuil des IC réalistes.
+7. **PPO ne profite pas de cet abaissement.** Sur large50 (30 seeds, H = 5 et 21), ni PPO BASE ni PPO LOOSE ne tirent
+   de gain du signal, même à IC = 0,20 (5 à 8 fois le seuil oracle) : Δ Sharpe vs IC = 0 ≤ 0,006 en test, aucun
+   significatif. BASE reste à 0,66 (1/N : 0,647), LOOSE à 0,42–0,43 avec ~32 rotations/an. Sur 10 ETFs (Exp. 11),
+   LOOSE exploitait encore un IC de 0,20 ; la largeur aide l'oracle, pas l'agent.
 
 ---
 
@@ -173,35 +177,77 @@ est alors ∝ (1/H) / √(N/H) = **1/√(N·H)**.
 
 ---
 
-## 4. Étage PPO (à compléter après le run serveur)
+## 4. Étage PPO (VLab, 30 seeds)
 
 Objectif : vérifier si la largeur aide aussi l'agent appris, ou seulement l'oracle. Dans l'Exp. 11 (10 ETFs, H = 5),
-PPO LOOSE n'exploitait significativement le signal qu'à partir d'IC = 0,20, et ne battait jamais le 1/N.
+PPO LOOSE exploitait significativement le signal à partir d'IC = 0,20 (+0,031 de Sharpe vs IC = 0, p-Holm 0,006),
+sans jamais battre le 1/N.
 
 Configs : PPO **LOOSE** (τ = 1, bande 5 %, sans pénalité, épisodes tronqués) et PPO **BASE** (config gelée), 200k pas,
-30 seeds, frais 10 bps, sur **large50** × H ∈ {5, 21} × IC ∈ {0 ; 0,05 ; 0,10 ; 0,20}. Soit 480 runs. 0,05 ≈ 2× le
-seuil oracle à 10 bps, 0,20 = seuil d'apprentissage de PPO LOOSE dans l'Exp. 11. large50 à H = 5 isole l'effet de
-la largeur (même horizon que l'Exp. 11) ; H = 21 l'effet de l'horizon. Observation : 354 features + 50 colonnes de
-signal + 51 poids = 455 dimensions. Le smoke test local (1 seed, 2 048 pas) passe ; le coût par pas est le même que
-sur les ETFs.
-
-```bash
-nohup bash experiments/run_exp12_server.sh > exp12_ppo.log 2>&1 &   # ~1 h 30 sur 18 CPU
-python -m experiments.exp12_ic_breadth --report-only                # ou make reports
-```
+30 seeds, frais 10 bps, sur **large50** × H ∈ {5, 21} × IC ∈ {0 ; 0,05 ; 0,10 ; 0,20}. Soit 480 runs, **84 min** sur
+18 CPU (VLab). 0,05 ≈ 1,25–2× le seuil oracle à 10 bps, 0,20 = seuil d'apprentissage de PPO LOOSE dans l'Exp. 11 et
+5 à 8 fois le seuil oracle de large50. large50 à H = 5 isole l'effet de la largeur (même horizon que l'Exp. 11) ;
+H = 21 l'effet de l'horizon. Observation : 354 features + 50 colonnes de signal + 51 poids = 455 dimensions.
 
 Sorties : `experiments/results/exp12_ic_breadth/ppo_large50_h{5,21}/` (métriques, courbes, manifeste),
 `ppo_summary.csv` (Sharpe des seeds, gain vs 1/N, Δ vs IC = 0 : Welch sur les seeds et Memmel sur le portefeuille
-ensemble, Holm par split), et les points PPO ajoutés à la figure.
+ensemble, Holm par split), log brut `experiments/results/exp12_ppo.log`.
+
+### Sharpe moyen des 30 seeds (test 2022–2026 · val 2019–2021, 10 bps)
+
+1/N mensuel : **0,647** en test, **0,879** en val.
+
+| Méthode | IC 0 | IC 0,05 | IC 0,10 | IC 0,20 | Turnover/an |
+|---|---|---|---|---|---|
+| PPO BASE, H = 5 | 0,660 · 0,883 | 0,664 · 0,892 | 0,666 · 0,885 | 0,666 · 0,883 | 0,5–0,6 |
+| PPO BASE, H = 21 | 0,664 · 0,887 | 0,662 · 0,890 | 0,663 · 0,888 | 0,653 · 0,893 | 0,5–0,6 |
+| PPO LOOSE, H = 5 | 0,429 · 0,754 | 0,420 · 0,757 | 0,430 · 0,754 | 0,435 · 0,757 | 32–33 |
+| PPO LOOSE, H = 21 | 0,422 · 0,759 | 0,426 · 0,756 | 0,429 · 0,752 | 0,425 · 0,752 | 32–33 |
+
+Écart-type entre seeds : 0,015–0,029.
+
+### Gain vs 1/N et gain attribuable au signal (test 2022–2026)
+
+Δ = Sharpe moyen à cet IC moins Sharpe moyen de la même méthode à IC = 0 ; p = Memmel sur le portefeuille moyen
+des 30 seeds, brut (Holm par split = 1,00 partout, sauf 0,94 pour deux cellules LOOSE H = 21 en val).
 
 | Test 2022–2026, 10 bps | IC 0 | IC 0,05 | IC 0,10 | IC 0,20 |
 |---|---|---|---|---|
 | Oracle large50, H = 5 : gain vs 1/N | −0,10 | +0,08 | +0,68 | +2,02 |
-| PPO LOOSE large50, H = 5 : gain vs 1/N (Δ vs IC = 0, p) | *à remplir* | | | |
-| PPO BASE large50, H = 5 | *à remplir* | | | |
+| PPO LOOSE large50, H = 5 : gain vs 1/N (Δ vs IC = 0, p) | −0,218 | −0,226 (−0,009, 0,08) | −0,217 (+0,001, 0,86) | −0,212 (+0,006, 0,24) |
+| PPO BASE large50, H = 5 | +0,013 | +0,017 (+0,003, 0,54) | +0,019 (+0,006, 0,32) | +0,020 (+0,006, 0,25) |
 | Oracle large50, H = 21 : gain vs 1/N | −0,03 | +0,10 | +0,45 | +1,17 |
-| PPO LOOSE large50, H = 21 | *à remplir* | | | |
-| PPO BASE large50, H = 21 | *à remplir* | | | |
+| PPO LOOSE large50, H = 21 | −0,225 | −0,221 (+0,003, 0,48) | −0,218 (+0,006, 0,17) | −0,222 (+0,002, 0,65) |
+| PPO BASE large50, H = 21 | +0,017 | +0,015 (−0,002, 0,75) | +0,016 (−0,001, 0,93) | +0,006 (−0,011, 0,12) |
+
+En val, même image : |Δ vs IC = 0| ≤ 0,009 (BASE H = 5 à IC 0,05, p 0,15), aucun p brut < 0,07.
+
+### Lecture
+
+1. **Aucun gain attribuable au signal, ni pour BASE ni pour LOOSE, sur les deux horizons, jusqu'à IC = 0,20.** Les
+   24 écarts vs IC = 0 (test et val) restent dans ±0,011 de Sharpe, sans signe constant, aucun significatif après
+   Holm. À IC = 0,20, l'oracle gagne +2,1 de Sharpe sur son propre IC = 0 (H = 5) ; PPO LOOSE en capte moins de 1 %.
+2. **PPO BASE reste sourd**, comme dans l'Exp. 11 : 0,66 en test à tous les IC, turnover ≈ 0,5/an. Son léger
+   avantage sur le 1/N (+0,013 à +0,020) est le même à IC = 0 : c'est l'effet mécanique déjà décrit (poche de cash,
+   pas de rééquilibrage), non significatif (Memmel p ≥ 0,42 en test).
+3. **PPO LOOSE fait significativement moins bien que le 1/N** (−0,21 à −0,23 en test, −0,12 à −0,13 en val ;
+   Memmel p < 0,001) : ~32 rotations/an à 10 bps coûtent ≈ 3,2 % par an, sans contrepartie.
+4. **La largeur aide l'oracle mais pas l'agent.** Sur 10 ETFs (Exp. 11), PPO LOOSE tirait +0,031 d'un IC de 0,20 ;
+   sur 50 actions, plus rien, alors que le seuil oracle y est presque divisé par 2 (0,069 → 0,040) et que l'oracle y gagne près de 3 fois plus
+   (+2,02 contre +0,74 à IC = 0,20). Le
+   seuil d'*apprentissage* de PPO s'éloigne quand le seuil d'*exploitabilité* se rapproche.
+5. **L'horizon n'y change rien non plus** : H = 21 réduit le coût de la règle oracle, mais PPO LOOSE tourne autant
+   (32/an) aux deux horizons. Il ne découvre pas qu'un signal lent appelle un rééquilibrage lent.
+
+Hypothèses, **non testées ici** : l'observation passe de 84 à 455 dimensions et l'action de 11 à 51, avec le même
+budget de 200k pas ; chaque colonne de signal ne concerne qu'un actif sur 50, donc un poids d'action sur 50 ; la
+récompense journalière d'un portefeuille de 50 titres est bruitée par tous les autres. Un budget plus grand, une
+architecture partagée entre actifs (type EIIE) ou une récompense relative au 1/N pourraient changer le résultat ;
+ce n'est pas mesuré.
+
+**Conséquence.** Le diagnostic se précise : l'information disponible est sous le seuil (§ 2, Exp. 13), *et* PPO,
+tel qu'entraîné ici, n'exploite pas des signaux 5 à 8 fois au-dessus de ce seuil sur un univers large. Les deux
+verrous s'additionnent : trouver un meilleur signal ne suffirait pas sans un agent plus efficace en échantillons.
 
 ---
 
@@ -221,6 +267,6 @@ ensemble, Holm par split), et les points PPO ajoutés à la figure.
 
 ```bash
 python -m experiments.exp12_ic_breadth --stage oracle --n-jobs 4   # ~2 min, réécrit oracle_runs.csv.gz + rapport
-bash experiments/run_exp12_server.sh                               # étage PPO, serveur (~1 h 30)
+bash experiments/run_exp12_server.sh                               # étage PPO, serveur (84 min sur 18 CPU)
 python -m experiments.exp12_ic_breadth --report-only               # tableaux + figure depuis les CSV (~6 s)
 ```
