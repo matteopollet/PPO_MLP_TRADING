@@ -159,7 +159,7 @@ def run_rule():
         np.savez_compressed(OUT / f"rule_curves_{split}.npz", **c)
 
 
-# Facteur injecté dans PPO : retenu sur train + val uniquement (cf. docs/resultats_phase7b.md)
+# Facteur injecté dans PPO : meilleur IC moyen train + val à 5 j (test non regardé) (cf. docs/resultats_phase7b.md)
 BEST = {"etf": "mom_12_1", "large50": "mom_12_1"}
 
 
