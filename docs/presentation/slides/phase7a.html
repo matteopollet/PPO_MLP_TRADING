@@ -1,0 +1,26 @@
+<section id="phase7a">
+<p class="eyebrow">Phase 7A · Carte du seuil d’IC (Exp. 12, oracle 20 tirages + PPO 30 seeds, VLab)</p>
+<h2 style="font-size:54px; margin-bottom:24px">Plus d’actifs, horizon plus long&#160;: le seuil baisse. Pas pour PPO.</h2>
+<div class="row" style="gap:40px; align-items:stretch">
+<div class="in" style="--i:0; flex:1.45; display:flex; flex-direction:column; gap:14px">
+<img src="assets/exp12_ic_threshold_test.png" alt="Gain de Sharpe sur 1/N en test selon l’IC, pour la règle oracle sur 10 ETFs et 50 actions à H = 5 et 21 jours, avec les points PPO BASE et PPO LOOSE sur 50 actions" style="width:100%; height:auto; display:block; border-radius:4px">
+<table style="font-size:21px">
+<tr><th style="text-align:left">IC pour égaler le 1/N (test, 10 bps)</th><th style="text-align:right">H = 5 j</th><th style="text-align:right">H = 21 j</th></tr>
+<tr><td>10 ETFs</td><td style="text-align:right">0,069</td><td style="text-align:right">0,030</td></tr>
+<tr class="hl"><td><b>50 grandes actions</b> (large50)</td><td style="text-align:right">0,040</td><td style="text-align:right"><b>0,024</b></td></tr>
+</table>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:22px">
+<div class="box key in" style="--i:1; padding:20px 26px">
+<h3 style="font-size:29px; color:#7F5A1C; margin-bottom:8px">Règle oracle&#160;: la loi fondamentale tient</h3>
+<p style="font-size:21px"><b style="color:#161B26">Largeur</b>&#160;: 10 → 50 actifs multiplie le seuil par 0,4–0,6 (prédit 1/√5 ≈ 0,45). <b style="color:#161B26">Horizon</b>&#160;: 5 → 21 j le divise par 2 à 4, car le turnover baisse comme 1/H. <b style="color:#161B26">Frais</b>&#160;: seuil proportionnel aux frais (0,034 / 0,069 / 0,140 à 5 / 10 / 20 bps), quasi nul sans frais. Mais battre le 1/N <i>significativement</i> exige encore IC ≥ 0,15.</p>
+</div>
+<div class="box key in" style="--i:2; padding:20px 26px">
+<h3 style="font-size:29px; color:#7F5A1C; margin-bottom:8px">PPO sur 50 actions&#160;: aucun gain</h3>
+<p style="font-size:21px"><b style="color:#161B26">BASE</b>&#160;: Sharpe test ≈ <b style="color:#161B26">0,66</b> à tous les IC de 0 à 0,20 (1/N 0,647)&#160;: l’écart vient de la cage, pas du signal. <b style="color:#161B26">LOOSE</b>&#160;: ≈ <b style="color:#161B26">0,43</b>, ~32 rotations/an, aucun Δ vs IC 0 significatif (Holm) même à IC 0,20, soit <b style="color:#161B26">5 à 8 fois</b> le seuil oracle. L’élargissement aide la règle, pas l’agent.</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Phase 7 exploratoire · seuil d’IC vs largeur, horizon, frais</p><p class="num"></p></div>
+<aside>La Phase 6 donnait un seuil d’IC d’environ 0,09 pour égaler le 1/N, sur 10 ETFs, à 5 jours et 10 points de base. La Phase 7A cartographie ce seuil quand on change trois choses : la largeur de l’univers, avec 50 grandes actions américaines, l’horizon du signal, 5 ou 21 jours, et les frais. Pour la règle oracle, moyennée sur 20 tirages du bruit, la loi fondamentale de Grinold se vérifie : passer de 10 à 50 actifs multiplie le seuil par 0,4 à 0,6, pour 0,45 prédit par 1 sur racine de 5. Un horizon plus long baisse aussi le seuil, ce que la loi nue ne prédit pas, parce que le turnover, donc le coût, est divisé par 4. Et le seuil est presque proportionnel aux frais. Le cas le plus favorable, 50 actions en mensuel, demande un IC de 0,024 pour égaler le 1/N. Attention, égaler n’est pas battre : pour battre le 1/N de façon significative sur 4 ans de test, il faut encore 0,15 à 0,20 sur 50 actions, et 0,30 sur les ETFs, un peu plus que le 0,20 de la Phase 6, dont l’unique tirage du bruit était favorable. Côté PPO, sur 50 actions avec 30 seeds : BASE reste à 0,66 quel que soit l’IC, légèrement au-dessus du 1/N à 0,647 mais sans rapport avec le signal. LOOSE reste à 0,43 avec 32 rotations par an, sans gain significatif même à IC 0,20, alors que l’oracle est rentable dès 0,02 à 0,04. Sur 10 ETFs, LOOSE tirait encore +0,03 d’un IC de 0,20 ; sur 50 actions, plus rien. Hypothèse non testée : 455 dimensions d’observation, 51 actions et le même budget de 200 000 pas. Élargir l’univers rapproche le seuil des IC réalistes pour une règle simple, mais pas pour notre agent.</aside>
+</section>

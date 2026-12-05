@@ -1,0 +1,37 @@
+<section id="phase7b" class="alt">
+<p class="eyebrow">Phase 7B · Facteurs de prix réels (Exp. 13)</p>
+<h2 style="font-size:54px; margin-bottom:28px">Les facteurs classiques atteignent-ils le seuil&#160;? Au mieux, à peine.</h2>
+<div class="row" style="gap:48px; align-items:stretch">
+<div class="col in" style="--i:0; flex:1.2">
+<h3 style="font-size:32px">IC de Spearman en coupe, 5 jours</h3>
+<table style="font-size:22px">
+<tr><th style="text-align:left">Facteur</th><th style="text-align:right">ETF val</th><th style="text-align:right">ETF test</th><th style="text-align:right">large50 val</th><th style="text-align:right">large50 test</th></tr>
+<tr class="hl"><td><b>Momentum 12-1</b></td><td style="text-align:right">0,021</td><td style="text-align:right"><b>0,066</b></td><td style="text-align:right">−0,011</td><td style="text-align:right">0,025</td></tr>
+<tr><td>Retournement 1 mois</td><td style="text-align:right">−0,009</td><td style="text-align:right">−0,014</td><td style="text-align:right">0,002</td><td style="text-align:right">0,001</td></tr>
+<tr><td>Faible volatilité</td><td style="text-align:right">−0,050</td><td style="text-align:right">−0,052</td><td style="text-align:right">−0,006</td><td style="text-align:right">−0,017</td></tr>
+<tr><td>Plus haut 52 sem.</td><td style="text-align:right">−0,023</td><td style="text-align:right">0,019</td><td style="text-align:right">−0,008</td><td style="text-align:right">0,005</td></tr>
+</table>
+<p class="small" style="margin-top:18px">Repère&#160;: seuil oracle ≈ <b style="color:#161B26">0,05</b> en IC de coupe (ETF, 5 j, 10 bps). Facteurs causaux (sans look-ahead, testé). Règle tilt mensuelle&#160;: aucune ne bat le 1/N (16 tests, Holm ≥ 0,11).</p>
+</div>
+<div class="col" style="flex:1; gap:22px">
+<div class="box key in" style="--i:1; padding:20px 26px">
+<h3 style="font-size:29px; color:#7F5A1C; margin-bottom:8px">PPO LOOSE + momentum (ETF, 30 seeds)</h3>
+<table style="font-size:21px; width:100%">
+<tr><th style="text-align:left">Test 2022–2026</th><th style="text-align:right">Sharpe</th></tr>
+<tr><td>Règle tilt mom_12_1 (non apprise)</td><td style="text-align:right">0,652</td></tr>
+<tr><td>Momentum 12-1 top-3 (baseline)</td><td style="text-align:right">0,567</td></tr>
+<tr><td>1/N mensuel</td><td style="text-align:right">0,526</td></tr>
+<tr class="hl"><td><b>PPO LOOSE + mom_12_1</b></td><td style="text-align:right"><b>0,310</b></td></tr>
+<tr><td>PPO LOOSE sans facteur</td><td style="text-align:right">0,299</td></tr>
+</table>
+<p style="font-size:21px; margin-top:10px">Écart +0,011 [−0,007&#160;; +0,029], <b style="color:#161B26">p = 0,25</b>&#160;; ~28 rotations/an.</p>
+</div>
+<div class="box key in" style="--i:2; padding:20px 26px">
+<h3 style="font-size:29px; color:#7F5A1C; margin-bottom:8px">Verdict</h3>
+<p style="font-size:21px">Un seul facteur proche du seuil (momentum ETF), <b style="color:#161B26">instable entre val et test</b>&#160;; sur 50 actions tous ≤ 0,025. PPO n’en tire rien de mesurable, quand une règle non apprise sur le même facteur fait deux fois mieux&#160;: <b style="color:#161B26">signal trop faible, et agent qui ne sait pas s’en servir</b>.</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Phase 7 exploratoire · facteur choisi sur train + val, jamais sur le test</p><p class="num"></p></div>
+<aside>Après le seuil, la question pratique : est-ce que les facteurs de prix classiques de la littérature l’atteignent sur nos univers ? On en teste quatre, tous causaux, avec un test qui vérifie qu’ils ne regardent pas le futur : momentum 12-1, retournement à 1 mois, faible volatilité et proximité du plus haut sur 52 semaines. Un seul a un IC non trivial : le momentum 12-1 sur les 10 ETFs, 0,066 en test, mais seulement 0,021 en validation. C’est à peu près le seuil oracle exprimé en IC de coupe, environ 0,05, pas au-dessus, et pas stable. Sur 50 actions, tous les facteurs sont sous 0,025. La faible volatilité a même un IC négatif sur les ETFs : sur 10 ETFs elle oppose surtout des classes d’actifs, c’est un pari de bêta. Une règle simple qui pondère selon le facteur ne bat jamais le 1/N de façon significative. Enfin, on donne le momentum, choisi sur train et validation seulement, à PPO LOOSE avec 30 seeds : 0,310 contre 0,299 sans le facteur en test, un écart de 0,011, p = 0,25. Non significatif, et loin du 1/N à 0,526, de la baseline momentum top-3 à 0,567 et surtout de la règle tilt non apprise sur le même facteur, à 0,652 : le facteur ne manque pas à l’agent, l’agent ne sait pas s’en servir. Les facteurs réels ne lèvent pas le verrou informationnel.</aside>
+</section>
