@@ -1,8 +1,9 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.data import dataset
-from src.data.dataset import FRED_SERIES, TICKERS, Z_WIN, _zscore, build_dataset
+from src.data.dataset import FRED_SERIES, TICKERS, UNIVERSES, Z_WIN, _zscore, build_dataset
 
 
 def _make_synthetic_raw(n_days=450, seed=0):
@@ -22,10 +23,11 @@ def _make_synthetic_raw(n_days=450, seed=0):
     return df
 
 
-def test_snapshot_no_nan_and_clipping():
-    ds = build_dataset(universe="etf")
+@pytest.mark.parametrize("universe", ["etf", "large50"])
+def test_snapshot_no_nan_and_clipping(universe):
+    ds = build_dataset(universe=universe)
     T, N, F = len(ds["dates"]), len(ds["tickers"]), len(ds["feature_names"])
-    assert T > 3000 and N == len(TICKERS) and F == 7 * N + 4
+    assert T > 3000 and N == len(UNIVERSES[universe][0]) and F == 7 * N + 4
     assert ds["dates"].is_monotonic_increasing
     for k in ("open", "close", "rf", "features"):
         assert np.isfinite(ds[k]).all(), f"NaN/Inf detected in {k}"

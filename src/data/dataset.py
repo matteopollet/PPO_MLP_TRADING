@@ -10,7 +10,13 @@ TICKERS = ["SPY", "QQQ", "XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "TLT", "GLD"]
 # ordinaires US (hors ETFs et ADRs) dont le nombre annuel minimal de news FNSPID sur 2013-2023 est le plus élevé.
 STOCKS = ["MRK", "QCOM", "KO", "MU", "MS", "BIIB", "PEP", "ORCL", "WFC", "FDX"]
 NEWS_END = "2023-12-15"  # dernière news FNSPID : 2023-12-16 ; au-delà les features news seraient vides
-UNIVERSES = {"etf": (TICKERS, None), "stocks": (STOCKS, NEWS_END)}
+# Phase 7 (largeur de l'univers) : ~50 plus grosses capitalisations US fin 2009 encore cotées aujourd'hui.
+# Règle fixée avant de regarder les rendements, mais « encore cotées » introduit un biais du survivant (assumé, documenté).
+LARGE50 = ["XOM", "MSFT", "WMT", "GOOG", "AAPL", "JNJ", "PG", "IBM", "JPM", "GE", "CVX", "T", "BAC", "WFC", "KO",
+           "CSCO", "PFE", "ORCL", "HPQ", "INTC", "PM", "MRK", "PEP", "VZ", "ABT", "QCOM", "GS", "SLB", "BRK-B", "C",
+           "AMZN", "COP", "MCD", "DIS", "UNH", "HD", "AMGN", "OXY", "MO", "UPS", "MMM", "CMCSA", "BMY", "LLY", "USB",
+           "CVS", "BA", "MDT", "AXP", "GILD"]
+UNIVERSES = {"etf": (TICKERS, None), "stocks": (STOCKS, NEWS_END), "large50": (LARGE50, None)}
 FRED_SERIES = ["VIXCLS", "DGS3MO", "T10Y2Y"]
 SNAPSHOT_DIR = Path(__file__).resolve().parents[2] / "data" / "snapshot"
 SNAPSHOT = SNAPSHOT_DIR / "market.csv.gz"
@@ -97,7 +103,7 @@ def build_dataset(start="2010-01-01", end=None, refresh=False, universe="etf") -
 if __name__ == "__main__":
     import sys
 
-    u = "stocks" if "--stocks" in sys.argv else "etf"
+    u = next((a[2:] for a in sys.argv[1:] if a[2:] in UNIVERSES), "etf")  # --stocks, --large50
     d = build_dataset(refresh="--refresh" in sys.argv, universe=u)
     T, N, F = len(d["dates"]), len(d["tickers"]), len(d["feature_names"])
     assert d["open"].shape == d["close"].shape == (T, N)
