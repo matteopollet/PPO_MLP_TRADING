@@ -1,0 +1,8 @@
+{
+  "seed": 0,
+  "timesteps": 2048,
+  "n_steps": 512,
+  "batch_size": 64,
+  "Sharpe": 0.8567359722136865,
+  "Final value": 1.522779629980232
+}
