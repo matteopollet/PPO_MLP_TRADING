@@ -1,0 +1,35 @@
+<section id="phase5">
+<p class="eyebrow">Phase 5 · Étude exploratoire post-diagnostic (30 seeds, VLab)</p>
+<h2 style="font-size:56px; margin-bottom:28px">Lever les verrous&#160;: gradient exact (BPTT) et méta-allocation RL</h2>
+<div class="row" style="gap:44px; align-items:stretch">
+<div class="box key in" style="--i:0; flex:1; padding:24px 28px; display:flex; flex-direction:column; justify-content:space-between">
+<div>
+<h3 style="font-size:32px; color:#7F5A1C; margin-bottom:8px">Exp. 9 · Gradient exact (BPTT-MLP) vs PPO</h3>
+<p style="font-size:22px; margin-bottom:16px">Même MLP [64, 64] et 74 features, mais <b style="color:#161B26">sans cage</b> (τ = 1, zéro <code style="font-family:monospace; font-size:20px">trade_band</code>) et gradient analytique exact.</p>
+<table style="font-size:22px">
+<tr><th style="text-align:left">Modèle (30 seeds)</th><th style="text-align:right">Val</th><th style="text-align:right">Test</th><th style="text-align:right">WF 19–26</th></tr>
+<tr class="hl"><td><b>BPTT-MLP [64,64]</b></td><td style="text-align:right"><b>1,21</b> ± 0,09</td><td style="text-align:right"><b>0,35</b> ± 0,25</td><td style="text-align:right"><b>+0,13</b></td></tr>
+<tr><td>PPO-MLP BASE</td><td style="text-align:right">1,20 ± 0,03</td><td style="text-align:right">0,54 ± 0,03</td><td style="text-align:right">0,83</td></tr>
+<tr><td style="color:#4A5160">1/N mensuel</td><td style="text-align:right; color:#4A5160">1,18</td><td style="text-align:right; color:#4A5160">0,53</td><td style="text-align:right; color:#4A5160">0,81</td></tr>
+</table>
+</div>
+<p style="font-size:22px; margin-top:16px; padding-top:14px; border-top:1px solid #CFC7B4"><b style="color:#7F5A1C">Verdict tranché&#160;:</b> chute nette en test (<b style="color:#161B26">Memmel p = 0,001</b>) et en WF (<b style="color:#161B26">p = 0,004</b>, turnover 20–35/an). Les 11/30 seeds actives sur-apprennent le bruit quotidien&#160;: <b style="color:#161B26">le verrou est l’information journalière, pas PPO ni la cage d’action.</b></p>
+</div>
+<div class="box key in" style="--i:1; flex:1; padding:24px 28px; display:flex; flex-direction:column; justify-content:space-between">
+<div>
+<h3 style="font-size:32px; color:#7F5A1C; margin-bottom:8px">Exp. 10 · Méta-Allocation (5 stratégies) + Yang et al.</h3>
+<p style="font-size:22px; margin-bottom:16px">Rotation mensuelle libre (Δ<sup>4</sup>) sur 5 stratégies causales (<code style="font-family:monospace; font-size:20px">truncated=True</code>, macro stationnaire) vs ensemble glissant <b style="color:#161B26">Yang et al. (2020)</b>.</p>
+<table style="font-size:22px">
+<tr><th style="text-align:left">Stratégie</th><th style="text-align:right">Val</th><th style="text-align:right">Test (MDD)</th><th style="text-align:right">WF 19–26</th></tr>
+<tr class="hl"><td><b>Meta-PPO (30 seeds)</b></td><td style="text-align:right"><b>1,09</b></td><td style="text-align:right"><b>0,57</b> ± 0,07 (−15,3 %)</td><td style="text-align:right"><b>0,76</b></td></tr>
+<tr><td>1/5 statique · 1/N</td><td style="text-align:right">1,26 · 1,18</td><td style="text-align:right">0,48 · 0,53 (−12,3 %)</td><td style="text-align:right">0,82 · 0,81</td></tr>
+<tr><td style="color:#4A5160">Yang et al. 63j / 126j</td><td style="text-align:right; color:#4A5160">0,57–0,84</td><td style="text-align:right; color:#4A5160">−0,03 à 0,38</td><td style="text-align:right; color:#4A5160">0,33–0,40</td></tr>
+</table>
+</div>
+<p style="font-size:22px; margin-top:16px; padding-top:14px; border-top:1px solid #CFC7B4"><b style="color:#7F5A1C">Vraie rotation active</b> (σ 13–38 %, turn. 5,6/an), <b style="color:#161B26">#1 en test</b> (Ensemble <b style="color:#161B26">0,59</b>) et domine <b style="color:#161B26">Yang et al.</b> partout — mais non significatif face au marché (<b style="color:#161B26">Memmel p = 0,72</b> vs 1/N) et derrière 1/5 et 1/N en val et en WF.</p>
+</div>
+</div>
+<p class="small in" style="--i:2; margin-top:22px; color:#4A5160"><b style="color:#161B26">Séparation méthodologique stricte&#160;:</b> Phases 1–4 = protocole confirmatoire gelé avant le test&#160;; Phase 5 = étude exploratoire post-diagnostic contrôlée par walk-forward 2019–2026 (240 runs/méthode) et tests d’incertitude marché (Memmel &amp; Politis–Romano).</p>
+<div class="foot"><p>Phase 5 exploratoire · 30 seeds &amp; walk-forward 2019–2026</p><p class="num"></p></div>
+<aside>Il est essentiel de séparer strictement deux registres méthodologiques. Les Phases 1 à 4 constituent notre protocole confirmatoire gelé : toutes les décisions y ont été prises sur la validation 2019–2021 avant une évaluation unique sur le test 2022–2026. La Phase 5 est une étude exploratoire post-diagnostic, conçue après avoir observé le test et les 99,39 % de jours inactifs de PPO BASE ; c’est pourquoi chaque résultat y est systématiquement confronté au walk-forward complet 2019–2026 (240 entraînements par méthode) et aux tests d’incertitude de marché de Memmel et Politis–Romano. À gauche, l’Expérience 9 tranche la question causale : si l’on retire PPO et sa « cage » (τ = 2, bande de 20 %) pour entraîner le même MLP [64, 64] par gradient analytique exact (BPTT) à travers la mécanique du portefeuille, il égalise BASE en validation (1,21 contre 1,20) mais s’effondre en test (0,35 ± 0,25, Memmel p = 0,001) et en walk-forward (+0,13, p = 0,004). En détail, 19 seeds sur 30 s’arrêtent à l’époque 0 et les 11 seeds qui entraînent vraiment tombent à 0,06 en test par sur-apprentissage du bruit quotidien. Le verrou est donc bien l’information journalière, pas PPO. À droite, l’Expérience 10 reformule le problème à fréquence mensuelle sur 5 stratégies causales en corrigeant tous les verrous RL (action libre, truncated=True, macro stationnaire) et en implémentant l’ensemble glissant de Yang et al. (2020). Meta-PPO apprend une vraie rotation active (écart-type temporel de 13 à 38 %), termine #1 sur le test (0,57 ± 0,07, ensemble 0,59, MDD −15,3 %) et surpasse nettement les trois variantes de Yang et al. partout (−0,03 à 0,38 en test). Mais son avance en test reste non significative face à l’aléa de marché (Memmel p = 0,72 contre 1/N, p = 0,41 contre 1/5 statique) et il repasse derrière 1/5 statique et 1/N en validation (1,09) comme en walk-forward (0,76). Même dans un problème RL mieux posé, battre durablement un mix diversifié statique hors-échantillon reste très difficile.</aside>
+</section>
