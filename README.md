@@ -56,8 +56,10 @@ PPO_MLP_TRADING/
 - [x] **Phase 2 terminée** : Exp. 2 à 6 (hors extension news), évaluation finale sur le test, notebook de démo
 - [ ] Phase 1 (MVP mono-actif `Gym-Trading-Env`), sautée car l'env multi-actifs était prêt
 - [x] **Phase 3 : extension news (FinBERT sur FNSPID), Exp. 6c**, calculée sur le serveur GPU de l'école
+- [x] **Phase 4 : conclusions consolidées** : ablations, test et walk-forward à 30 seeds (Exp. 7), recherche de 60
+  configs d'hyperparamètres (Exp. 8), sur le serveur de l'école
 
-**Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md) · [docs/resultats_phase3.md](docs/resultats_phase3.md) (news) · Chronologie et décisions : [docs/journal.md](docs/journal.md)**
+**Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md) · [docs/resultats_phase3.md](docs/resultats_phase3.md) (news) · [docs/resultats_phase4.md](docs/resultats_phase4.md) (30 seeds, hyperparamètres) · Chronologie et décisions : [docs/journal.md](docs/journal.md)**
 
 ```bash
 .venv/bin/python -m pytest -q tests                      # 24 tests
@@ -68,10 +70,14 @@ PPO_MLP_TRADING/
 .venv/bin/python -m experiments.final_test               # config retenue sur val + test
 .venv/bin/python -m experiments.exp6_robustness          # Exp. 6 a (frais) + b (walk-forward)
 .venv/bin/python -m experiments.exp6c_news --n-jobs 18   # Exp. 6c news (30 seeds ; --report-only pour les figures)
+.venv/bin/python -m experiments.exp7_seeds --n-jobs 18    # Exp. 7 : ablations Phase 2 à 30 seeds (val)
+.venv/bin/python -m experiments.final_test --seeds 30     # test à 30 seeds -> results/final_30seeds
+.venv/bin/python -m experiments.exp6_robustness --part b --seeds 30 --n-jobs 18 --out exp7_seeds/walkforward
+.venv/bin/python -m experiments.exp8_hpo --n-jobs 18      # Exp. 8 : 60 configs + finale 30 seeds (--report-only)
 ```
 Chaque script lance 5 seeds en parallèle (1 process par run) et écrit `experiments/results/<exp>/`.
 Durées indicatives (12 cœurs) : Exp. 2 ≈ 3 min/tour, Exp. 3 et 4 ≈ 13 min (LSTM), Exp. 5 ≈ 1 min, final < 1 min, Exp. 6 ≈ 3 min.
-Exp. 6c (120 runs) ≈ 20 min sur le serveur (quota de 18 CPU).
+Exp. 6c (120 runs) ≈ 20 min sur le serveur (quota de 18 CPU). Exp. 7 et 8 se lancent aussi sur le serveur.
 
 Phase 3, préparation des news (une seule fois, sur le serveur GPU ; le résultat `data/snapshot/news_daily.csv.gz`
 est versionné, donc l'Exp. 6c tourne ensuite hors-ligne) :
