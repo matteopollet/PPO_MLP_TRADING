@@ -34,6 +34,7 @@ from experiments.runner import CKPT, RESULTS, _init, baseline_rows, default_jobs
 from src.eval.metrics import compute_metrics, deflated_sharpe_ratio
 from src.eval.plots import plot_results, plot_weights
 from src.models.bptt import evaluate_bptt, load_bptt, save_bptt, train_bptt
+from src.manifest import write_manifest
 from src.train import split_bounds
 
 EXP = "exp9_bptt"
@@ -117,6 +118,8 @@ def _final_job(cfg: dict, seed: int, device: str) -> dict:
         o = evaluate_bptt(policy, ds, split=split, fee=FEE, device=device)
         m = compute_metrics(o["values"], ds["rf"][o["t"]], o["turnover"])
         out[split] = ({"config": MODEL_NAME, "seed": seed, "best_epoch": info["best_epoch"], **m}, o)
+    write_manifest(ckpt_dir / f"bptt_s{seed}.json", exp=EXP, config_name=load_best_config()[0], seed=seed, config=cfg,
+                   fee=FEE, device=device, best_epoch=info["best_epoch"], metrics={s: out[s][0] for s in out})
     return out
 
 
@@ -399,6 +402,9 @@ if __name__ == "__main__":
     args = ap.parse_args()
 
     if not args.report_only:
+        OUT.mkdir(parents=True, exist_ok=True)
+        write_manifest(OUT / "manifest.json", exp=EXP, **vars(args), grid=GRID, fee=FEE, years=list(YEARS),
+                       train_start=TRAIN_START)
         if args.stage in ("grid", "all"):
             run_grid(args.grid_seeds, args.n_jobs, args.device)
         if args.stage in ("final", "all"):

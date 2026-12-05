@@ -40,6 +40,7 @@ from src.eval.baselines import REBAL, run_policy
 from src.eval.metrics import compute_metrics, deflated_sharpe_ratio
 from src.eval.plots import plot_results, plot_weights
 from src.eval.yang_ensemble import META_STRATEGIES, equal_five_policy, yang_ensemble_policy
+from src.manifest import write_manifest
 from src.train import make_env, split_bounds
 
 EXP = "exp10_meta"
@@ -173,6 +174,8 @@ def _final_job(seed: int, timesteps: int) -> dict:
         o = _evaluate_meta_ppo(model, vec_norm, ds, precomp, meta_feats, split=split)
         m = compute_metrics(o["values"], ds["rf"][o["t"]], o["turnover"])
         out[split] = ({"config": MODEL_NAME, "seed": seed, **m}, o)
+    write_manifest(ckpt_dir / f"meta_ppo_s{seed}.json", exp=EXP, config_name=MODEL_NAME, seed=seed, timesteps=timesteps,
+                   fee=FEE, tau=TAU, gamma=GAMMA, lr_init=LR_INIT, rebal=REBAL, metrics={s: out[s][0] for s in out})
     return out
 
 
@@ -446,6 +449,9 @@ if __name__ == "__main__":
     args = ap.parse_args()
 
     if not args.report_only:
+        OUT.mkdir(parents=True, exist_ok=True)
+        write_manifest(OUT / "manifest.json", exp=EXP, **vars(args), fee=FEE, tau=TAU, gamma=GAMMA, lr_init=LR_INIT,
+                       rebal=REBAL, years=list(YEARS), train_start=TRAIN_START)
         if args.stage in ("final", "all"):
             run_final(args.seeds, args.timesteps, args.n_jobs)
         if args.stage in ("wf", "all"):
