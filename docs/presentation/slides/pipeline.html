@@ -1,6 +1,6 @@
 <section id="pipeline">
 <p class="eyebrow">L’architecture</p>
-<h2>Une chaîne en cinq étapes, vérifiée par 58 tests</h2>
+<h2>Une chaîne en cinq étapes, vérifiée par 79 tests</h2>
 <div style="display:flex; align-items:stretch; margin-top:40px">
 <div class="box in" style="--i:0; flex:1"><h3>Données</h3><p>Prix OHLCV, macro FRED, instantané hors-ligne</p></div>
 <x-connector style="width:56px; color:#7F5A1C; border-width:3px"></x-connector>
@@ -14,5 +14,5 @@
 </div>
 <p class="lead in" style="--i:5; margin-top:72px">Les baselines tournent <span class="em">dans le même simulateur</span> que l’agent&#160;: mêmes frais, même calendrier d’exécution. C’est ce qui rend la comparaison honnête.</p>
 <div class="foot"><p>Allocation de portefeuille par RL</p><p class="num"></p></div>
-<aside>Le code est organisé en modules indépendants dans src : données, environnement, modèles, évaluation, avec 58 tests automatisés (dont causalité, parité BPTT et tests statistiques Memmel/Politis-Romano). Le point clé est le simulateur, au centre : c’est lui qui décide si les résultats veulent dire quelque chose. Un détail qui a compté : au départ, les baselines « acheter et conserver » payaient des frais chaque jour à cause de la dérive des poids. On a corrigé pour qu’une absence d’ordre ne coûte rien.</aside>
+<aside>Le code est organisé en modules indépendants dans src : données, environnement, modèles, évaluation, avec 79 tests automatisés (dont causalité, parité BPTT et tests statistiques Memmel/Politis-Romano). Le point clé est le simulateur, au centre : c’est lui qui décide si les résultats veulent dire quelque chose. Un détail qui a compté : au départ, les baselines « acheter et conserver » payaient des frais chaque jour à cause de la dérive des poids. On a corrigé pour qu’une absence d’ordre ne coûte rien.</aside>
 </section>
