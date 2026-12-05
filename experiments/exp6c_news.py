@@ -20,7 +20,7 @@ import pandas as pd
 from scipy import stats
 
 from experiments.best_config import variant
-from experiments.runner import RESULTS, load_ds, run_configs, summarize
+from experiments.runner import RESULTS, load_ds, run_configs, significance, summarize
 from src.models.extractors import GatedFusionExtractor
 
 EXP = "exp6c_news"
@@ -78,23 +78,6 @@ def information_coefficient():
             sub = ics[::h]  # horizons qui se chevauchent -> IC autocorrélés : t-stat sur 1 jour sur h
             rows.append({"fenêtre": name, "split": split, "IC moyen": ics.mean(),
                          "t-stat": sub.mean() / sub.std(ddof=1) * np.sqrt(len(sub)), "jours": len(ics)})
-    return pd.DataFrame(rows).round(4)
-
-
-def significance(df, configs, ref_name):
-    """Chaque config vs la référence sur le Sharpe des seeds : écart, IC 95 % bootstrap, p-values."""
-    rng = np.random.default_rng(0)
-    ref = df[df.config == ref_name].Sharpe.to_numpy()
-    rows = []
-    for name in configs:
-        if name == ref_name:
-            continue
-        x = df[df.config == name].Sharpe.to_numpy()
-        boot = [rng.choice(x, len(x)).mean() - rng.choice(ref, len(ref)).mean() for _ in range(10_000)]
-        rows.append({"config": name, "écart Sharpe": x.mean() - ref.mean(),
-                     "IC95 bas": np.percentile(boot, 2.5), "IC95 haut": np.percentile(boot, 97.5),
-                     "p Welch": stats.ttest_ind(x, ref, equal_var=False).pvalue,
-                     "p Mann-Whitney": stats.mannwhitneyu(x, ref).pvalue})
     return pd.DataFrame(rows).round(4)
 
 

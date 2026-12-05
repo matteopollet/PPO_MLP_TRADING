@@ -4,7 +4,6 @@
 Usage : python -m experiments.exp6_robustness --part all [--seeds 5] [--timesteps 200000] [--out DIR]
 """
 import argparse
-import os
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
@@ -17,7 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from experiments.best_config import BASE, variant
-from experiments.runner import RESULTS, _init, baseline_rows, eval_kwargs, load_ds, run_configs, summarize
+from experiments.runner import RESULTS, _init, baseline_rows, default_jobs, eval_kwargs, load_ds, run_configs, summarize
 
 FEES = [0.0, 0.0005, 0.001, 0.0025]
 YEARS = range(2019, 2027)
@@ -106,7 +105,7 @@ if __name__ == "__main__":
     ap.add_argument("--part", choices=("a", "b", "all"), default="all")
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--timesteps", type=int, default=BASE.get("timesteps", 200_000))
-    ap.add_argument("--n-jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    ap.add_argument("--n-jobs", type=int, default=default_jobs())
     ap.add_argument("--out", default="exp6_robustness", help="relatif à experiments/results/ ou absolu")
     a = ap.parse_args()
     out = Path(a.out)

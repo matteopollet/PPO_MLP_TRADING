@@ -1,7 +1,7 @@
 """Évaluation finale : config retenue (BASE) sur val ET test (le test n'est touché qu'ici et dans l'Exp. 6),
 5 seeds, vs toutes les baselines. Produit les figures et tableaux de la présentation.
 
-Usage : python -m experiments.final_test [--plots-only]
+Usage : python -m experiments.final_test [--seeds N] [--plots-only]   (N != 5 -> experiments/results/final_<N>seeds)
 """
 import sys
 
@@ -14,7 +14,9 @@ from src.eval.metrics import deflated_sharpe_ratio
 from src.eval.plots import plot_results, plot_weights
 
 NAME = "PPO-MLP (config retenue)"
-OUT = RESULTS / "final"
+SEEDS = int(sys.argv[sys.argv.index("--seeds") + 1]) if "--seeds" in sys.argv else 5
+EXP = "final" if SEEDS == 5 else f"final_{SEEDS}seeds"
+OUT = RESULTS / EXP
 
 
 def trials_on_val():
@@ -32,7 +34,7 @@ def report(split, ds):
     dates = ds["dates"][t]
     agent = [curves[k] for k in curves.files if k.startswith(NAME)]
     plot = {k.split("|")[0]: curves[k] for k in curves.files if k.endswith("|base") and not k.startswith("Cash")}
-    plot[f"{NAME} (médiane 5 seeds)"] = np.median(agent, axis=0)
+    plot[f"{NAME} (médiane {len(agent)} seeds)"] = np.median(agent, axis=0)
     plot_results(plot, dates).savefig(OUT / f"equity_drawdown_{split}.png", dpi=130, bbox_inches="tight")
 
     # DSR : Sharpe journalier de chaque seed corrigé du nombre d'essais sur la validation
@@ -51,7 +53,7 @@ def weights_figure(ds, split="test"):
     from stable_baselines3 import PPO
     from experiments.runner import CKPT, eval_kwargs
     from src.train import make_env, run_agent
-    model = PPO.load(CKPT / "final" / f"{NAME}_s0")
+    model = PPO.load(CKPT / EXP / f"{NAME}_s0")
     o = run_agent(model, make_env(ds, split, **eval_kwargs(BASE)))
     dates = ds["dates"][o["t"]]
     plot_weights(o["weights"], dates, ["Cash"] + ds["tickers"]).savefig(
@@ -64,7 +66,7 @@ def weights_figure(ds, split="test"):
 
 if __name__ == "__main__":
     if "--plots-only" not in sys.argv:
-        run_configs("final", {NAME: BASE}, seeds=5, splits=("val", "test"))
+        run_configs(EXP, {NAME: BASE}, seeds=SEEDS, splits=("val", "test"))
     ds = load_ds()
     for split in ("val", "test"):
         report(split, ds)

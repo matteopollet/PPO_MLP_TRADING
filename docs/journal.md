@@ -121,6 +121,29 @@ cadrage qui demandait vraiment un GPU : l'extension news (Exp. 6c).
 - Contrôle « agent moins bridé » (τ = 1, bande 10 %) : les news le font trader 32 à 42 % de plus et coûtent
   0,02 à 0,03 de Sharpe. Le résultat nul ne vient donc pas des contraintes d'action.
 
+## Étape 7 — Phase 4 : 30 seeds et recherche d'hyperparamètres (4-5 déc. 2026)
+
+**Commits :** `f03778d` → `47de70e` (branche `feat/phase4-robust-stats`)
+
+Les conclusions de la Phase 2 reposaient sur 5 seeds et des écarts « à environ un écart-type ». On les a refaites
+sur le serveur de l'école, avec assez de seeds pour trancher et en optimisant les hyperparamètres.
+
+| Décision / incident | Pourquoi |
+|---|---|
+| 30 seeds et correction de Holm pour les 8 ablations (Exp. 7) | Avec 5 seeds l'IC de l'écart faisait ±0,04 de Sharpe, plus que les écarts mesurés. Holm évite de déclarer un gagnant par hasard parmi 8 comparaisons. |
+| Recherche aléatoire de 60 configs plutôt qu'une grille (Exp. 8) | 12 hyperparamètres ; à budget égal, l'aléatoire explore mieux les rares dimensions qui comptent (Bergstra & Bengio 2012). |
+| Objectif = walk-forward 2019-2021, jamais le test | Le test reste vierge ; seule la config gagnante y est évaluée, puis le DSR est corrigé des 16 + 60 essais. |
+| Gagnante réévaluée avec 30 seeds contre BASE | Avec 2 seeds par année, le haut du classement est dans le bruit (malédiction du gagnant). |
+| Tunnel SSH lancé dans une nouvelle session (`os.setsid`) | Le portail VLab demande le mot de passe à chaque connexion ; un tunnel détaché tient toute la durée des calculs. `setsid` n'existe pas sur macOS. |
+
+**Résultats ([resultats_phase4.md](resultats_phase4.md)) :**
+- Exp. 7 : aucune alternative ne bat BASE ; LSTM, MLP 20 j et CNN causal font significativement moins bien. Le MLP
+  20 j « meilleur » de la Phase 2 était du bruit.
+- Test 30 seeds : 0,542 ± 0,027 contre 0,526 pour le 1/N. Reproductible (70 % des seeds au-dessus) mais pas
+  significatif face à l'aléa des marchés (DSR 0,33). Walk-forward : 4 années sur 8, et non plus 5.
+- Exp. 8 : BASE est 5e sur 61. La gagnante (t033) fait jeu égal avec BASE en val et en test (p = 0,33 et 0,76).
+  Seul le taux d'apprentissage compte vraiment (ρ = −0,60), et toujours par le turnover.
+
 ## Bilan
 
 - **Ce qui a vraiment compté :** maîtriser les frais de transaction, via la paramétrisation des actions.
@@ -129,4 +152,6 @@ cadrage qui demandait vraiment un GPU : l'extension news (Exp. 6c).
   négatif, mais solide et démontré proprement.
 - **Phase 3 (news) :** le sentiment est réel mais déjà dans les prix quand on peut agir. Elle confirme que le
   facteur limitant est l'information, pas le modèle.
-- **Pas fait :** phase 1 (mono-actif), ensemble à la Yang et al., optimisation des hyperparamètres de PPO.
+- **Phase 4 (30 seeds, hyperparamètres) :** les conclusions tiennent, en plus net. BASE est sur un plateau : ni
+  les ablations ni 60 configs optimisées ne la battent.
+- **Pas fait :** phase 1 (mono-actif), ensemble à la Yang et al.
