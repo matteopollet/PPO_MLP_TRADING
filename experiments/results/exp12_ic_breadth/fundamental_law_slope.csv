@@ -1,0 +1,9 @@
+universe,horizon,split,BR (paris/an),√BR,pente IR/IC mesurée,efficacité (pente/√BR),pente relative mesurée,pente relative prédite (√BR)
+etf,5,test,504,22.45,14.23,0.6338,1,1
+etf,5,val,504,22.45,11.95,0.5321,1,1
+etf,21,test,120,10.95,6.515,0.5947,0.4579,0.488
+etf,21,val,120,10.95,5.669,0.5175,0.4745,0.488
+large50,5,test,2520,50.2,36.55,0.7282,2.569,2.236
+large50,5,val,2520,50.2,30.25,0.6026,2.532,2.236
+large50,21,test,600,24.49,18.93,0.773,1.331,1.091
+large50,21,val,600,24.49,13.98,0.5709,1.171,1.091
