@@ -2,7 +2,8 @@
 
 Chronologie des étapes, des décisions prises et de leurs raisons. Les chiffres détaillés sont dans
 [resultats_phase2.md](resultats_phase2.md), [resultats_phase3.md](resultats_phase3.md),
-[resultats_phase4.md](resultats_phase4.md), [resultats_phase5.md](resultats_phase5.md) et [resultats_phase6.md](resultats_phase6.md) ; les commits cités se retrouvent avec `git show <hash>`.
+[resultats_phase4.md](resultats_phase4.md), [resultats_phase5.md](resultats_phase5.md), [resultats_phase6.md](resultats_phase6.md),
+[resultats_phase7a.md](resultats_phase7a.md) et [resultats_phase7b.md](resultats_phase7b.md) ; les commits cités se retrouvent avec `git show <hash>`.
 
 ---
 
@@ -193,6 +194,55 @@ sur le serveur de l'école, avec assez de seeds pour trancher et en optimisant l
   (R² = 0,02). Meta-PPO fait un vrai timing de volatilité, mais instable. La règle « 1/N + 50 % de cash si VIX > 25 »
   fait moins bien que BASE en test (0,40 contre 0,54) et en WF (0,72 contre 0,82).
 
+## Étape 10 — Phase 7 et ingénierie (5 déc. 2026) (PR #18 à #26)
+
+**Commits & PRs :**
+- **PR #18** (`ddf54c9` → `6f320a4`, fusion `1e02fba`) : `src/manifest.py` et manifeste JSON par run et par
+  expérience dans `experiments/runner.py` (commit git, config, seed, SHA-256 des snapshots, versions, métriques).
+- **PR #19** (`3d10197` → `0151be6`, fusion `b133d2c`) : `requirements.lock`, `Makefile`
+  (`install` / `test` / `smoke` / `reports` / `final`), `Dockerfile`, test de non-régression PPO, CI installée
+  depuis le lock.
+- **PR #20** (`93a0d9d` → `349d465`, fusion `6b9d03b`) : `ruff.toml`, nettoyage du code mort, job `lint` en CI.
+- **PR #21** (`f21edcd`, fusion `1ab0c13`) : univers `large50` (50 plus grosses capitalisations US fin 2009 encore
+  cotées) et son snapshot hors-ligne.
+- **PR #22** (`dddb30d` → `e46360d`, fusion `9d39ec3`) : manifestes étendus aux expériences qui entraînent hors du
+  runner (Exp. 6 walk-forward, 9, 10, 11 BPTT).
+- **PR #23** (`e6fdaa5` → `51eda24`, fusion `3b02ca8`) : **Exp. 13** (`experiments/exp13_factors.py`), facteurs de
+  prix causaux, IC de coupe, règle tilt, stage PPO serveur.
+- **PR #24** (`9c9e8b9` → `ab7c052`, fusion `170789c`) : démonstrateur de **paper trading** quotidien (politique BASE
+  seed 0 figée, registre, tableau de bord, GitHub Action vers la branche `paper-trading-data`).
+- **PR #25** (`2456875` → `84dd992`, fusion `2966191`) : **Exp. 12** (`experiments/exp12_ic_breadth.py`), seuil
+  d'IC oracle selon largeur, horizon et frais, loi fondamentale, stage PPO serveur.
+- **PR #26** (`4d6c6fe`, fusion `dcea75d`) : résultats bruts des stages PPO des Exp. 12 et 13 (VLab, 30 seeds).
+- Suite portée à **79 tests** pytest (+ ruff) en CI.
+
+| Décision / incident | Pourquoi |
+|---|---|
+| Manifeste JSON par run et par expérience | Rattacher chaque chiffre à son commit, sa config, sa seed et le hash exact des données. |
+| Lock + Makefile + Docker + test de non-régression PPO | Un tiers doit pouvoir réinstaller les versions exactes, régénérer tous les tableaux sans réentraîner (`make reports`) et détecter une dérive numérique (`make smoke`). |
+| Univers `large50` avec biais du survivant assumé | Seule façon hors-ligne et gratuite d'avoir 50 actifs liquides sur 2011–2026 ; le biais touche autant la règle que sa référence 1/N et est documenté. |
+| Seuils d'IC définis par la **règle oracle**, pas par PPO | L'oracle donne la borne de ce qu'un signal permet net de frais ; PPO mesure ensuite ce qu'un agent en tire. |
+| κ choisi sur la val, 20 tirages du bruit | Aucun choix sur le test ; un seul tirage (Phase 6) s'est révélé plutôt favorable. |
+| Facteur donné à PPO choisi sur train + val | Le momentum 12-1 est le seul à IC non trivial ; le test n'a pas servi à le choisir. |
+| **Incident :** statut de la CI illisible avec le token | Une branche `ci-debug` exportait les logs de la CI sous une forme lisible : ils ont prouvé que la CI x86_64 était verte (le lock et le test de non-régression passent aussi sous Linux x86). |
+| **Incident :** fusion refusée (token sans scope `workflow`) | Les branches en retard sur main ne pouvaient pas être mises à jour ni fusionnées côté GitHub avec ce token, main touchant `.github/workflows/` : main a été fusionné dans la branche en local (`349d465`, `84dd992`), puis la PR fusionnée. |
+| **Incident :** fausse alarme sur la durée de l'Exp. 12 sur VLab | La première estimation d'ETA reposait sur un mauvais décompte des runs terminés ; l'étage PPO (480 runs) a pris **84 min** sur 18 CPU, conforme à l'estimation initiale (~1 h 30). |
+
+**Résultats ([resultats_phase7a.md](resultats_phase7a.md), [resultats_phase7b.md](resultats_phase7b.md),
+[paper_trading.md](paper_trading.md)) :**
+- **Exp. 12 (oracle) :** à 10 bps, l'IC qui égale le 1/N passe de 0,069 (10 ETFs, H = 5) à 0,040 (50 actions,
+  H = 5) et 0,024 (50 actions, H = 21) en test. La largeur suit la loi fondamentale (facteur 0,4–0,6 pour 0,45
+  prédit) ; un horizon plus long *abaisse* le seuil (le coût baisse en 1/H) ; le seuil est presque proportionnel aux
+  frais. Battre le 1/N de façon démontrable demande encore IC ≥ 0,15 dans le meilleur cas.
+- **Exp. 12 (PPO, large50, 30 seeds) :** aucun gain attribuable au signal jusqu'à IC 0,20 (Δ vs IC = 0 ≤ 0,006 en
+  test, non significatif). BASE reste à 0,66 (1/N 0,647), LOOSE à 0,42–0,43 avec ~32 rotations/an. Sur 10 ETFs
+  (Exp. 11), LOOSE exploitait encore un IC de 0,20.
+- **Exp. 13 :** seul le momentum 12-1 sur ETFs a un IC de coupe non trivial (0,051 / 0,021 / 0,066), au niveau du
+  seuil, pas au-dessus ; sur large50 tous les facteurs sont ≤ 0,025. La règle tilt ne bat jamais le 1/N (0/16 après
+  Holm). Donné à PPO LOOSE : +0,011 de Sharpe en test (0,310 contre 0,299, p 0,25), non significatif.
+- **Paper trading :** backfill 2026 (232 séances) : agent +8,9 % contre +10,3 % pour le 1/N mensuel, un seul ordre
+  (l'investissement initial). Cohérent avec une politique quasi 1/N qui ne sort jamais de sa bande.
+
 ## Bilan
 
 - **Ce qui a vraiment compté :** maîtriser les frais de transaction, via la paramétrisation des actions.
@@ -210,4 +260,15 @@ sur le serveur de l'école, avec assez de seeds pour trancher et en optimisant l
 - **Phase 6 (contrôle positif) :** la cage de BASE le rend sourd à tout signal, mais même desserré ou par
   gradient exact, aucun agent ne bat le 1/N sous un IC d'environ 0,2 à 0,5. L'oracle fixe le seuil
   d'exploitabilité à IC ≈ 0,09 net de frais : le verrou reste l'information.
+- **Phase 7 (seuil d'exploitabilité quantifié) :** le seuil d'IC oracle baisse avec la largeur (~1/√N), monte avec
+  les frais et *baisse* avec un horizon plus long (0,02–0,04 sur 50 actions à 10 bps) ; les facteurs de prix
+  documentés sont au niveau de ce seuil ou en dessous ; et PPO n'exploite pas des signaux synthétiques 5 à 8 fois
+  au-dessus (IC 0,20 sur 50 actions).
+- **Ingénierie :** manifestes de traçabilité sur toutes les expériences qui entraînent, lock des versions, Makefile,
+  Docker, test de non-régression PPO, ruff et 79 tests en CI, paper trading quotidien de la politique figée.
+- **Conclusion d'ensemble :** le verrou est d'abord l'information, et il est maintenant chiffré : l'IC minimal
+  exploitable décroît en ~1/√N, croît avec les frais et diminue quand l'horizon s'allonge ; les facteurs de prix
+  disponibles sont au niveau de ce seuil ou en dessous. S'y ajoute une inefficacité d'apprentissage : dans nos
+  réglages (200k pas, MLP), PPO ne tire rien de signaux bien au-dessus du seuil oracle. Un meilleur signal ne
+  suffirait donc pas sans un agent plus efficace en échantillons.
 - **Pas fait :** phase 1 (mono-actif), news horodatées à la minute, signaux fondamentaux ou intraday.
