@@ -4,7 +4,8 @@ cfg = dict(algo="PPO", timesteps=200_000, env_kwargs={...}, policy_kwargs={...},
            features="module:fonction",  # features : transformation optionnelle ds -> ds (ex. Exp. 5)
            universe="etf")              # univers d'actifs (src.data.dataset.UNIVERSES), "stocks" pour l'Exp. 6c
 Sorties dans experiments/results/<exp>/ : metrics_<split>.csv (une ligne par run + baselines),
-curves_<split>.npz (valeurs de portefeuille), checkpoints/<exp>/<config>_s<seed>.zip.
+curves_<split>.npz (valeurs de portefeuille), manifest.json (commit, configs, seeds, hash des données),
+checkpoints/<exp>/<config>_s<seed>.zip + <config>_s<seed>.json (manifeste du run : code, config, seed, données, métriques).
 """
 import importlib
 import os
@@ -14,6 +15,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from src.manifest import write_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "experiments" / "results"
@@ -65,6 +68,8 @@ def _job(exp, name, cfg, seed, splits):
         o = run_agent(model, make_env(ds, split, **eval_kwargs(cfg)))
         m = compute_metrics(o["values"], ds["rf"][o["t"]], o["turnover"])
         out[split] = ({"config": name, "seed": seed, **m}, o)
+    write_manifest(CKPT / exp / f"{name}_s{seed}.json", exp=str(exp), config_name=name, seed=seed, config=cfg,
+                   timesteps=cfg.get("timesteps", 200_000), metrics={s: out[s][0] for s in splits})
     return out
 
 
@@ -99,6 +104,8 @@ def run_configs(exp, configs, seeds=5, splits=("val",), n_jobs=None, baselines=T
     out_dir.mkdir(parents=True, exist_ok=True)
     n_jobs = n_jobs or default_jobs()
     jobs = [(exp, n, c, s, splits) for n, c in configs.items() for s in range(seeds)]
+    write_manifest(out_dir / "manifest.json", exp=str(exp), configs=configs, seeds=list(range(seeds)),
+                   splits=list(splits), n_jobs=n_jobs, fee=fee, universe=universe)
     with ProcessPoolExecutor(n_jobs, mp_context=get_context("spawn"), initializer=_init) as pool:
         results = list(pool.map(_job, *zip(*jobs)))
     base = baseline_rows(splits, fee, universe) if baselines else {s: ([], {}) for s in splits}
