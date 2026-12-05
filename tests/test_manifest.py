@@ -30,3 +30,22 @@ def test_job_writes_manifest(tmp_path, monkeypatch):
     assert m["metrics"]["test"]["Sharpe"] == 0.5
     assert {"torch", "stable-baselines3", "numpy"} <= m["versions"].keys()
     assert "market.csv.gz" in m["data_sha256"] and len(m["data_sha256"]["market.csv.gz"]) == 64
+
+
+def test_bptt_final_job_writes_manifest(tmp_path, monkeypatch):
+    # chemin hors runner (exp9, BPTT) : entraînement / évaluation remplacés par des stubs
+    from experiments import exp9_bptt
+    monkeypatch.setattr(exp9_bptt, "CKPT", tmp_path)
+    monkeypatch.setattr(exp9_bptt, "load_ds", lambda *a: {"dates": None, "rf": np.zeros(3)})
+    monkeypatch.setattr(exp9_bptt, "split_bounds", lambda *a: (0, 3))
+    monkeypatch.setattr(exp9_bptt, "train_bptt", lambda *a, **k: (None, {"best_epoch": 7}))
+    monkeypatch.setattr(exp9_bptt, "save_bptt", lambda pol, path: open(path, "w").close())
+    monkeypatch.setattr(exp9_bptt, "evaluate_bptt", lambda *a, **k: {"values": np.ones(3), "t": np.arange(3), "turnover": 0})
+    monkeypatch.setattr(exp9_bptt, "compute_metrics", lambda *a: {"Sharpe": np.float64(0.4)})
+    monkeypatch.setattr(exp9_bptt, "load_best_config", lambda: ("best", {}))
+    exp9_bptt._final_job({"lr": 1e-3}, 2, "cpu")
+
+    assert (tmp_path / "exp9_bptt" / "bptt_s2.pt").exists()
+    m = json.loads((tmp_path / "exp9_bptt" / "bptt_s2.json").read_text())
+    assert (m["exp"], m["config_name"], m["seed"], m["config"], m["best_epoch"]) == ("exp9_bptt", "best", 2, {"lr": 1e-3}, 7)
+    assert m["metrics"]["test"]["Sharpe"] == 0.4 and m["git_sha"] is not None

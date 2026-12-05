@@ -142,6 +142,7 @@ def run_rule():
 
 
 def _bptt_job(ic, seed, cfg):
+    from src.manifest import write_manifest
     from src.models.bptt import evaluate_bptt, save_bptt, train_bptt
     ds = load_ds(f"experiments.exp11_synthetic_ic:{_key(ic)}")
     pol, info = train_bptt(ds, train_bounds=split_bounds(ds["dates"], "train"),
@@ -154,6 +155,8 @@ def _bptt_job(ic, seed, cfg):
         m = compute_metrics(o["values"], ds["rf"][o["t"]], o["turnover"])
         out[split] = ({"config": method_name("BPTT-MLP", ic), "seed": seed, "best_epoch": info["best_epoch"], **m},
                       o["values"])
+    write_manifest(CKPT / EXP / f"bptt_{_key(ic)}_s{seed}.json", exp=EXP, config_name=method_name("BPTT-MLP", ic), seed=seed,
+                   ic=ic, config=cfg, fee=FEE, best_epoch=info["best_epoch"], metrics={s: out[s][0] for s in out})
     return out
 
 
@@ -163,9 +166,12 @@ def run_bptt(seeds, n_jobs, ics=ICS, out=OUT):
 
     from experiments.exp9_bptt import load_best_config
     from experiments.runner import _init
+    from src.manifest import write_manifest
     _, cfg = load_best_config()
     out.mkdir(parents=True, exist_ok=True)
     jobs = [(ic, s, cfg) for ic in ics for s in range(seeds)]
+    write_manifest(out / "bptt_manifest.json", exp=EXP, stage="bptt", config=cfg, ics=list(ics), seeds=list(range(seeds)),
+                   n_jobs=n_jobs, fee=FEE, signal_seed=SIGNAL_SEED, horizon=HORIZON)
     with ProcessPoolExecutor(n_jobs, mp_context=get_context("spawn"), initializer=_init) as pool:
         res = list(pool.map(_bptt_job, *zip(*jobs)))
     for split in ("val", "test"):
