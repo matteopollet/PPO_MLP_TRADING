@@ -359,7 +359,7 @@ tr:last-child td {
 
 <section data-section="Le problème, les données et le simulateur" data-backup="false" id="pipeline">
 <p class="eyebrow">L’architecture</p>
-<h2>Une chaîne en cinq étapes, chacune testée séparément</h2>
+<h2>Une chaîne en cinq étapes, vérifiée par 51 tests</h2>
 <div style="display:flex; align-items:stretch; margin-top:40px">
 <div class="box in" style="--i:0; flex:1"><h3>Données</h3><p>Prix OHLCV, macro FRED, instantané hors-ligne</p></div>
 <div class="connector" style="width:56px; flex:0 0 56px; display:flex; align-items:center; justify-content:center" aria-hidden="true"><svg viewBox="0 0 56 24" width="56" height="24" fill="none"><line x1="4" y1="12" x2="44" y2="12" stroke="#7F5A1C" stroke-width="3" stroke-linecap="round"/><polyline points="36,5 46,12 36,19" stroke="#7F5A1C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -373,7 +373,7 @@ tr:last-child td {
 </div>
 <p class="lead in" style="--i:5; margin-top:72px">Les baselines tournent <span class="em">dans le même simulateur</span> que l’agent&#160;: mêmes frais, même calendrier d’exécution. C’est ce qui rend la comparaison honnête.</p>
 <div class="foot"><p>Allocation de portefeuille par RL</p><p class="num" data-page="4"></p></div>
-<aside>Le code est organisé en modules indépendants dans src : données, environnement, modèles, évaluation, avec 34+ tests automatisés. Le point clé est le simulateur, au centre : c’est lui qui décide si les résultats veulent dire quelque chose. Un détail qui a compté : au départ, les baselines « acheter et conserver » payaient des frais chaque jour à cause de la dérive des poids. On a corrigé pour qu’une absence d’ordre ne coûte rien.</aside>
+<aside>Le code est organisé en modules indépendants dans src : données, environnement, modèles, évaluation, avec 51 tests automatisés (dont causalité, parité BPTT et tests statistiques Memmel/Politis-Romano). Le point clé est le simulateur, au centre : c’est lui qui décide si les résultats veulent dire quelque chose. Un détail qui a compté : au départ, les baselines « acheter et conserver » payaient des frais chaque jour à cause de la dérive des poids. On a corrigé pour qu’une absence d’ordre ne coûte rien.</aside>
 </section>
 
 <section data-section="Le problème, les données et le simulateur" data-backup="false" id="env" class="alt">
@@ -564,8 +564,8 @@ tr:last-child td {
 <div class="row" style="gap:56px; align-items:flex-start">
 <div class="col" style="flex:0.72; gap:24px">
 <div class="card in" style="--i:0; padding-top:18px"><p class="big gold" style="font-size:74px; margin-bottom:8px">0,13</p><h3 style="font-size:32px; margin-bottom:6px">d’écart au 1/N (seed 0)</h3><p style="font-size:24px">Distance L1 moyenne entre ses poids et une répartition égale, sur 2 possibles.</p></div>
-<div class="card in" style="--i:1; padding-top:18px"><p class="big gold" style="font-size:74px; margin-bottom:8px">≈ 9 %</p><h3 style="font-size:32px; margin-bottom:6px">de cash</h3><p style="font-size:24px">Une petite réserve permanente (~1/11), qui amortit les baisses.</p></div>
-<div class="card in" style="--i:2; padding-top:18px"><p class="big gold" style="font-size:74px; margin-bottom:8px">0,5</p><h3 style="font-size:32px; margin-bottom:6px">rotation par an</h3><p style="font-size:24px">99,4 % des jours de test ont un turnover strictement nul.</p></div>
+<div class="card in" style="--i:1; padding-top:18px"><p class="big gold" style="font-size:74px; margin-bottom:8px">8,79 %</p><h3 style="font-size:32px; margin-bottom:6px">de cash moyen</h3><p style="font-size:24px">Réserve permanente (~1/11) sur les 30 checkpoints VLab, qui amortit les baisses.</p></div>
+<div class="card in" style="--i:2; padding-top:18px"><p class="big gold" style="font-size:74px; margin-bottom:8px">99,39 %</p><h3 style="font-size:32px; margin-bottom:6px">de jours sans trade</h3><p style="font-size:24px">Turnover nul en test (99,51 % en val ; 0,5 rotation/an, 7,5 j de trade sur 1 232).</p></div>
 </div>
 <div class="col in" style="--i:3; flex:1.28">
 <div class="box" style="padding:20px 24px">
@@ -576,7 +576,7 @@ tr:last-child td {
 </div>
 </div>
 <div class="foot"><p>Allocation de portefeuille par RL</p><p class="num" data-page="12"></p></div>
-<aside>Que fait réellement l’agent ? Comme on le voit sur la courbe des poids (seed 0), ses allocations restent quasi figées autour d’un onzième par actif : la distance L1 moyenne au 1/N est de 0,13 (seed 0) sur un maximum de 2. Il garde environ 9 % de cash et 99,4 % des jours de test ont un turnover strictement nul (à peine 0,5 rotation par an). En régression contre le 1/N, ses rendements affichent R² = 0,9987 et β = 0,907 ≈ 10/11 : il réplique quasiment 10/11 de 1/N plus 1/11 de cash. C’est un comportement raisonnable et sain, mais ce n’est pas de la prédiction. C’est aussi une conséquence directe de τ = 2 et de la bande de 20 % : on y revient dans les limites et en backup.</aside>
+<aside>Que fait réellement l’agent ? Comme on le voit sur la courbe des poids (seed 0), ses allocations restent quasi figées autour d’un onzième par actif : la distance L1 moyenne au 1/N est de 0,13 (seed 0) sur un maximum de 2. Mesuré sur les 30 checkpoints VLab, il conserve exactement 8,79 % de cash moyen en test (7,94 % en validation) et 99,39 % des jours de test ont un turnover strictement nul (99,51 % en validation, soit en moyenne 7,5 jours de trade sur 1 232 jours et 0,5 rotation par an). En régression contre le 1/N, ses rendements affichent R² = 0,9987 et β = 0,907 ≈ 10/11 : il réplique quasiment 10/11 de 1/N plus 1/11 de cash. C’est un comportement raisonnable et sain, mais ce n’est pas de la prédiction. C’est aussi une conséquence directe de τ = 2 et de la bande de 20 % : on teste ce verrou directement en Phase 5 et on le détaille en backup.</aside>
 </section>
 
 <section data-section="Le test final, la robustesse et la lecture critique" data-backup="false" id="robustesse" class="alt">
@@ -699,6 +699,42 @@ tr:last-child td {
 <aside>Grâce au serveur GPU de l’école, nous avons fait l’extension prévue au cadrage : 89 000 titres de news FNSPID, scorés par FinBERT. À gauche, la corrélation entre le sentiment et les rendements. Le jour où la news sort, elle est nette et stable sur les trois périodes : FinBERT mesure quelque chose de réel. Mais dès l’ouverture suivante, le premier moment où l’agent peut acheter, elle tombe à zéro : l’information est déjà dans les prix. À droite, la conséquence : sur 30 seeds, ajouter les news ne change rien, pas plus que des news décalées d’un an, notre placebo, ni une fusion multimodale. Et ce n’est pas parce que l’agent est bridé : sans ses contraintes, il réagit aux news, trade davantage et fait légèrement moins bien. C’est la même leçon que LightGBM : il ne manque pas un meilleur modèle, il manque une information que le marché n’a pas encore intégrée.</aside>
 </section>
 
+<section data-section="Le test final, la robustesse et la lecture critique" data-backup="false" id="phase5">
+<p class="eyebrow">Phase 5 · Étude exploratoire post-diagnostic (30 seeds, VLab)</p>
+<h2 style="font-size:56px; margin-bottom:28px">Lever les verrous&#160;: gradient exact (BPTT) et méta-allocation RL</h2>
+<div class="row" style="gap:44px; align-items:stretch">
+<div class="box key in" style="--i:0; flex:1; padding:24px 28px; display:flex; flex-direction:column; justify-content:space-between">
+<div>
+<h3 style="font-size:32px; color:#7F5A1C; margin-bottom:8px">Exp. 9 · Gradient exact (BPTT-MLP) vs PPO</h3>
+<p style="font-size:22px; margin-bottom:16px">Même MLP [64, 64] et 74 features, mais <b style="color:#161B26">sans cage</b> (τ = 1, zéro <code style="font-family:monospace; font-size:20px">trade_band</code>) et gradient analytique exact.</p>
+<table style="font-size:22px">
+<tr><th style="text-align:left">Modèle (30 seeds)</th><th style="text-align:right">Val</th><th style="text-align:right">Test</th><th style="text-align:right">WF 19–26</th></tr>
+<tr class="hl"><td><b>BPTT-MLP [64,64]</b></td><td style="text-align:right"><b>1,21</b> ± 0,09</td><td style="text-align:right"><b>0,35</b> ± 0,25</td><td style="text-align:right"><b>+0,13</b></td></tr>
+<tr><td>PPO-MLP BASE</td><td style="text-align:right">1,20 ± 0,03</td><td style="text-align:right">0,54 ± 0,03</td><td style="text-align:right">0,83</td></tr>
+<tr><td style="color:#4A5160">1/N mensuel</td><td style="text-align:right; color:#4A5160">1,18</td><td style="text-align:right; color:#4A5160">0,53</td><td style="text-align:right; color:#4A5160">0,81</td></tr>
+</table>
+</div>
+<p style="font-size:22px; margin-top:16px; padding-top:14px; border-top:1px solid #CFC7B4"><b style="color:#7F5A1C">Verdict tranché&#160;:</b> chute nette en test (<b style="color:#161B26">Memmel p = 0,001</b>) et en WF (<b style="color:#161B26">p = 0,004</b>, turnover 20–35/an). Les 11/30 seeds actives sur-apprennent le bruit quotidien&#160;: <b style="color:#161B26">le verrou est l’information journalière, pas PPO ni la cage d’action.</b></p>
+</div>
+<div class="box key in" style="--i:1; flex:1; padding:24px 28px; display:flex; flex-direction:column; justify-content:space-between">
+<div>
+<h3 style="font-size:32px; color:#7F5A1C; margin-bottom:8px">Exp. 10 · Méta-Allocation (5 stratégies) + Yang et al.</h3>
+<p style="font-size:22px; margin-bottom:16px">Rotation mensuelle libre (Δ<sup>4</sup>) sur 5 stratégies causales (<code style="font-family:monospace; font-size:20px">truncated=True</code>, macro stationnaire) vs ensemble glissant <b style="color:#161B26">Yang et al. (2020)</b>.</p>
+<table style="font-size:22px">
+<tr><th style="text-align:left">Stratégie</th><th style="text-align:right">Val</th><th style="text-align:right">Test (MDD)</th><th style="text-align:right">WF 19–26</th></tr>
+<tr class="hl"><td><b>Meta-PPO (30 seeds)</b></td><td style="text-align:right"><b>1,09</b></td><td style="text-align:right"><b>0,57</b> ± 0,07 (−15,3 %)</td><td style="text-align:right"><b>0,76</b></td></tr>
+<tr><td>1/5 statique · 1/N</td><td style="text-align:right">1,26 · 1,18</td><td style="text-align:right">0,48 · 0,53 (−12,3 %)</td><td style="text-align:right">0,82 · 0,81</td></tr>
+<tr><td style="color:#4A5160">Yang et al. 63j / 126j</td><td style="text-align:right; color:#4A5160">0,57–0,84</td><td style="text-align:right; color:#4A5160">−0,03 à 0,38</td><td style="text-align:right; color:#4A5160">0,33–0,40</td></tr>
+</table>
+</div>
+<p style="font-size:22px; margin-top:16px; padding-top:14px; border-top:1px solid #CFC7B4"><b style="color:#7F5A1C">Vraie rotation active</b> (σ 13–38 %, turn. 5,6/an), <b style="color:#161B26">#1 en test</b> (Ensemble <b style="color:#161B26">0,59</b>) et domine <b style="color:#161B26">Yang et al.</b> partout — mais non significatif face au marché (<b style="color:#161B26">Memmel p = 0,72</b> vs 1/N) et derrière 1/5 et 1/N en val et en WF.</p>
+</div>
+</div>
+<p class="small in" style="--i:2; margin-top:22px; color:#4A5160"><b style="color:#161B26">Séparation méthodologique stricte&#160;:</b> Phases 1–4 = protocole confirmatoire gelé avant le test&#160;; Phase 5 = étude exploratoire post-diagnostic contrôlée par walk-forward 2019–2026 (240 runs/méthode) et tests d’incertitude marché (Memmel &amp; Politis–Romano).</p>
+<div class="foot"><p>Phase 5 exploratoire · 30 seeds &amp; walk-forward 2019–2026</p><p class="num" data-page="17"></p></div>
+<aside>Il est essentiel de séparer strictement deux registres méthodologiques. Les Phases 1 à 4 constituent notre protocole confirmatoire gelé : toutes les décisions y ont été prises sur la validation 2019–2021 avant une évaluation unique sur le test 2022–2026. La Phase 5 est une étude exploratoire post-diagnostic, conçue après avoir observé le test et les 99,39 % de jours inactifs de PPO BASE ; c’est pourquoi chaque résultat y est systématiquement confronté au walk-forward complet 2019–2026 (240 entraînements par méthode) et aux tests d’incertitude de marché de Memmel et Politis–Romano. À gauche, l’Expérience 9 tranche la question causale : si l’on retire PPO et sa « cage » (τ = 2, bande de 20 %) pour entraîner le même MLP [64, 64] par gradient analytique exact (BPTT) à travers la mécanique du portefeuille, il égalise BASE en validation (1,21 contre 1,20) mais s’effondre en test (0,35 ± 0,25, Memmel p = 0,001) et en walk-forward (+0,13, p = 0,004). En détail, 19 seeds sur 30 s’arrêtent à l’époque 0 et les 11 seeds qui entraînent vraiment tombent à 0,06 en test par sur-apprentissage du bruit quotidien. Le verrou est donc bien l’information journalière, pas PPO. À droite, l’Expérience 10 reformule le problème à fréquence mensuelle sur 5 stratégies causales en corrigeant tous les verrous RL (action libre, truncated=True, macro stationnaire) et en implémentant l’ensemble glissant de Yang et al. (2020). Meta-PPO apprend une vraie rotation active (écart-type temporel de 13 à 38 %), termine #1 sur le test (0,57 ± 0,07, ensemble 0,59, MDD −15,3 %) et surpasse nettement les trois variantes de Yang et al. partout (−0,03 à 0,38 en test). Mais son avance en test reste non significative face à l’aléa de marché (Memmel p = 0,72 contre 1/N, p = 0,41 contre 1/5 statique) et il repasse derrière 1/5 statique et 1/N en validation (1,09) comme en walk-forward (0,76). Même dans un problème RL mieux posé, battre durablement un mix diversifié statique hors-échantillon reste très difficile.</aside>
+</section>
+
 <section data-section="Limites et conclusion" data-backup="false" id="limites" class="alt">
 <p class="eyebrow">Recul critique</p>
 <h2>Limites, et ce que nous n’avons pas fait</h2>
@@ -712,12 +748,12 @@ tr:last-child td {
 <div class="col">
 <h3>Non réalisé</h3>
 <div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">News horodatées à la minute</b> (Alpaca/Benzinga)&#160;: FNSPID ne donne que la date, d’où un jour de retard.</p></div>
-<div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">Ensemble d’agents</b> façon Yang et al. (2020).</p></div>
+<div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">Signaux fondamentaux ou intraday.</b> Uniquement prix journaliers, macro FRED et titres FNSPID datés au jour.</p></div>
 <div class="card" style="border-top-width:1px; border-top-color:#CFC7B4; padding:20px 0"><p><b style="color:#161B26">MVP mono-actif.</b> Sauté, l’environnement multi-actifs étant prêt et testé dès le départ.</p></div>
 </div>
 </div>
-<div class="foot"><p>Allocation de portefeuille par RL</p><p class="num" data-page="17"></p></div>
-<aside>Le compromis central de notre approche : le softmax à haute température rend l’agent stable, mais l’empêche aussi de beaucoup s’écarter du 1/N. Il gagne en ne dégradant pas la diversification. Deuxième limite, plus fondamentale : nos variables d’entrée ne contiennent pas d’information sur les rendements futurs, LightGBM l’a montré. Aucune architecture ne peut inventer ce signal. Les news FinBERT, testées en extension, ne l’apportent pas non plus : l’information est déjà dans les prix quand on peut agir. La suite naturelle serait des news horodatées à la minute, pour réagir avant la clôture ; FNSPID ne donne que la date.</aside>
+<div class="foot"><p>Allocation de portefeuille par RL</p><p class="num" data-page="18"></p></div>
+<aside>Le compromis central de notre approche confirmatoire : le softmax à haute température rend l’agent stable, mais l’empêche aussi de beaucoup s’écarter du 1/N. Deuxième limite, plus fondamentale et confirmée par la Phase 5 : nos variables journalières ne contiennent pas d’alpha net de frais — LightGBM, FinBERT et le gradient exact BPTT (Exp. 9) convergent vers le même diagnostic. Les news FinBERT arrivent trop tard faute d’horodatage à la minute. Quant à l’ensemble glissant de Yang et al. (2020) initialement prévu au cadrage, il a finalement été implémenté et évalué en Phase 5 (Exp. 10), où il souffre d’un fort retard structurel face à Meta-PPO et aux mix statiques. Ce qu’il reste hors périmètre : des news horodatées à la minute, des signaux fondamentaux ou intraday, et le MVP mono-actif sauté dès le départ.</aside>
 </section>
 
 <section data-section="Limites et conclusion" data-backup="false" id="conclusion" class="dark">
@@ -726,11 +762,11 @@ tr:last-child td {
 <div class="grid3" style="margin-top:16px">
 <div class="card in" style="--i:0; border-top-color:#C9A45C"><h3 style="color:#F5F2EA">Ce qui a compté</h3><p>Maîtriser les frais par la paramétrisation des actions&#160;: de 166 à 0,5 rotation par an.</p></div>
 <div class="card in" style="--i:1; border-top-color:#C9A45C"><h3 style="color:#F5F2EA">Ce qui n’a rien changé</h3><p>La récompense, l’algorithme, l’architecture, les prévisions supervisées, les news.</p></div>
-<div class="card in" style="--i:2; border-top-color:#C9A45C"><h3 style="color:#F5F2EA">Ce que l’on peut affirmer</h3><p>Un agent stable, robuste aux frais, à égalité avec le 1/N. Pas d’alpha démontré.</p></div>
+<div class="card in" style="--i:2; border-top-color:#C9A45C"><h3 style="color:#F5F2EA">Ce que l’on peut affirmer</h3><p>Verrou informationnel confirmé (BPTT)&#160;; même en méta-allocation active, pas d’alpha prouvé face au 1/N.</p></div>
 </div>
 <p class="in" style="--i:3; margin-top:80px; font-size:44px; color:#C9A45C; font-family:'EB Garamond', Georgia, serif">Merci. Questions&#160;?</p>
-<div class="foot"><p>Code, notebook et résultats : dépôt PPO_MLP_TRADING</p><p class="num" data-page="18"></p></div>
-<aside>Pour conclure : dans ce problème, le plus dur n’était pas de choisir l’algorithme, mais de construire un simulateur honnête et un protocole qui ne se ment pas. Une fois les frais maîtrisés, l’agent devient un 1/N robuste. Il ne trouve pas d’alpha, même avec les news, et nous pouvons le dire avec des preuves. Le notebook joint rejoue toute la chaîne de bout en bout. Merci, nous sommes prêts pour vos questions.</aside>
+<div class="foot"><p>Code, notebook et résultats : dépôt PPO_MLP_TRADING</p><p class="num" data-page="19"></p></div>
+<aside>Pour conclure : dans ce problème, le plus dur n’était pas de choisir l’algorithme, mais de construire un simulateur honnête et un protocole qui ne se ment pas. Une fois les frais maîtrisés, l’agent journalier devient un 1/N robuste avec 8,79 % de cash. Notre Phase 5 exploratoire tranche le pourquoi : retirer PPO au profit d’un gradient exact (BPTT) dégrade les performances hors-échantillon, preuve que le verrou est l’information journalière ; et même en reformulant en méta-allocation mensuelle active (Meta-PPO, qui domine nettement Yang et al. 2020), l’écart face aux mix statiques reste dans le bruit de marché. Le notebook joint rejoue toute la chaîne de bout en bout. Merci, nous sommes prêts pour vos questions.</aside>
 </section>
 
 <section data-section="Backup Q&amp;A" data-backup="true" id="backup_stats">
@@ -750,14 +786,14 @@ tr:last-child td {
 <p style="font-size:25px; color:#7F5A1C; font-weight:600">Aucun écart significatif face au bruit de marché.</p>
 </div>
 <div class="card in" style="--i:2">
-<h3>Contrôle 10/11·(1/N) + 1/11·Cash</h3>
-<p style="font-size:25px; margin-bottom:14px">Sur le test, l’agent garde ≈ 9 % (≈ 1/11) de cash rémunéré (DGS3MO) et répartit 10/11 sur les 10 ETF.</p>
-<p style="font-size:25px; margin-bottom:14px">Régression des rendements vs 1/N&#160;: <b style="color:#161B26">R² = 0,9987</b> et <b style="color:#161B26">β = 0,907 ≈ 10/11</b>.</p>
+<h3>Contrôles 10/11+Cash &amp; 1/11 B&amp;H</h3>
+<p style="font-size:25px; margin-bottom:14px">Sur les 30 checkpoints VLab&#160;: <b style="color:#161B26">8,79 % de cash</b> (99,39 % de jours inactifs en test, 99,51 % en val)&#160;; régression vs 1/N&#160;: <b style="color:#161B26">R² = 0,9987</b>, <b style="color:#161B26">β = 0,907</b>.</p>
+<p style="font-size:25px; margin-bottom:14px">En WF 2019–2026, un simple <b style="color:#161B26">1/11 Buy&amp;Hold</b> sans ordre atteint <b style="color:#161B26">0,840</b> contre <b style="color:#161B26">0,825</b> pour PPO BASE.</p>
 <p style="font-size:25px; color:#7F5A1C; font-weight:600">Le creux réduit (−16 %) vient du coussin de cash, pas d’un timing.</p>
 </div>
 </div>
 <div class="foot"><p>Backup Q&amp;A · Statistiques et contrôle passif</p><p class="num" data-page="B1"></p></div>
-<aside>Trois questions fréquentes sur la statistique. 1) Pourquoi le DSR monte-t-il de 0,33 (16 essais) à 0,42 (76 essais) ? Parce que dans la formule de Bailey et López de Prado, le maximum attendu sous H0 est proportionnel à l’écart-type des Sharpe entre essais : les 16 essais initiaux allaient de 0,04 à 1,19 (variance 0,41), alors que les 60 essais HPO sont très groupés autour du plateau (variance globale 0,20, sur environ 90 essais au total sur tout le projet). On reste néanmoins très loin de 0,95. 2) Ne pas confondre p = 0,004 sur les 30 seeds (qui ne teste que le hasard d’initialisation sur une trajectoire de marché unique) avec un test sur l’aléa de marché : le test de Memmel sur l’écart de Sharpe donne z = 1,01 (p = 0,314), et le walk-forward sur 8 ans donne z = 0,75 (p = 0,452). 3) Le portefeuille témoin 10/11·(1/N) + 1/11·Cash montre que l’amortissement du drawdown et la parité de Sharpe sont expliqués mécaniquement par les 9 % de cash (R² = 0,9987, β = 0,907).</aside>
+<aside>Trois questions fréquentes sur la statistique. 1) Pourquoi le DSR monte-t-il de 0,33 (16 essais) à 0,42 (76 essais) ? Parce que dans la formule de Bailey et López de Prado, le maximum attendu sous H0 est proportionnel à l’écart-type des Sharpe entre essais : les 16 essais initiaux allaient de 0,04 à 1,19 (variance 0,41), alors que les 60 essais HPO sont très groupés autour du plateau (variance globale 0,20, sur environ 90 essais au total sur tout le projet). On reste néanmoins très loin de 0,95. 2) Ne pas confondre p = 0,004 sur les 30 seeds (qui ne teste que le hasard d’initialisation sur une trajectoire de marché unique) avec un test sur l’aléa de marché : le test de Memmel sur l’écart de Sharpe donne z = 1,01 (p = 0,314), Politis-Romano p = 0,241, et le walk-forward sur 8 ans donne z = 0,75 (p = 0,452). 3) Les contrôles passifs confirment le diagnostic : sur les 30 checkpoints VLab, l’agent garde 8,79 % de cash et reste inactif 99,39 % des jours en test (99,51 % en validation), avec R² = 0,9987 et β = 0,907 vs 1/N ; en walk-forward 2019–2026, un simple 1/11 Buy&amp;Hold sans aucun ordre atteint 0,840 contre 0,825 pour PPO BASE.</aside>
 </section>
 
 <section data-section="Backup Q&amp;A" data-backup="true" id="backup_rl_diag" class="alt">
@@ -770,7 +806,7 @@ tr:last-child td {
 </div>
 <div class="box key in" style="--i:1">
 <h3 style="font-size:32px; color:#7F5A1C">2. Bande morte · trade_band = 0,20</h3>
-<p style="font-size:24px; margin-top:8px">Aucun ordre n’est passé tant que l’écart L1 reste sous 0,20. Combiné à τ = 2, <b style="color:#161B26">99,4 % des jours de test ont un turnover nul</b>&#160;: la politique est quasi gelée après le premier rééquilibrage.</p>
+<p style="font-size:24px; margin-top:8px">Sur les 30 checkpoints VLab&#160;: <b style="color:#161B26">99,39 % des jours test</b> (99,51 % en val) ont un turnover nul, avec <b style="color:#161B26">8,79 % de cash moyen</b>. En WF 2019–2026, un simple <b style="color:#161B26">1/11 Buy&amp;Hold</b> atteint <b style="color:#161B26">0,840</b> vs <b style="color:#161B26">0,825</b> pour PPO.</p>
 </div>
 <div class="box in" style="--i:2">
 <h3 style="font-size:32px; color:#161B26">3. Fin d’épisode · terminated vs truncated</h3>
@@ -781,9 +817,9 @@ tr:last-child td {
 <p style="font-size:24px; margin-top:8px">Train (2011–2018)&#160;: taux proches de 0 % et courbe positive. Test (2022–2026)&#160;: <b style="color:#161B26">dgs3mo &gt; 5 %</b> et inversion durable de <b style="color:#161B26">t10y2y</b>, décalant les entrées hors du domaine appris.</p>
 </div>
 </div>
-<p class="small in" style="--i:4; margin-top:28px; color:#4A5160"><b style="color:#161B26">Pistes correctives identifiées&#160;:</b> actions non bornées ou Dirichlet, coût intégré sans bande figée, <code style="font-family:monospace">truncated=True</code> conforme Gymnasium, et signaux d’alpha réellement prédictifs.</p>
+<p class="small in" style="--i:4; margin-top:28px; color:#4A5160"><b style="color:#161B26">Testés directement en Phase 5&#160;:</b> retrait de la cage + gradient exact (Exp. 9 BPTT) et levée des 4 verrous en méta-allocation mensuelle avec <code style="font-family:monospace">truncated=True</code> et macro stationnaire (Exp. 10 Meta-PPO).</p>
 <div class="foot"><p>Backup Q&amp;A · Diagnostic RL</p><p class="num" data-page="B2"></p></div>
-<aside>Ce diagnostic résume les quatre verrous techniques mis au jour lors de l’audit du projet. Premier verrou : la combinaison Box(-1,1) et softmax(a/2) enferme mécaniquement chaque poids entre 3,55 % et 21,37 %, rendant impossible le désinvestissement complet ou la concentration. Deuxième verrou : la bande de non-rebalancement à 0,20 bloque 99,4 % des trades quotidiens en test, ce qui fige la politique et explique le R² de 0,9987 avec le 1/N. Troisième verrou : un bug subtil mais classique en RL à horizon fini — l’environnement renvoie terminated=True au lieu de truncated=True à la fin des 252 jours, ce qui empêche PPO de bootstrapper la valeur terminale. Quatrième verrou : un fort covariate shift macroéconomique sur les taux courts (dgs3mo) et la pente des taux (t10y2y) entre la décennie de taux zéro (2011–2018) et le cycle de resserrement 2022–2026.</aside>
+<aside>Ce diagnostic résume les quatre verrous techniques mis au jour lors de l’audit du projet. Premier verrou : la combinaison Box(-1,1) et softmax(a/2) enferme mécaniquement chaque poids entre 3,55 % et 21,37 %, rendant impossible le désinvestissement complet ou la concentration. Deuxième verrou : la bande de non-rebalancement à 0,20 bloque exactement 99,39 % des jours de test et 99,51 % des jours de validation (mesuré sur les 30 checkpoints VLab, cash moyen 8,79 %), ce qui fige la politique (R² = 0,9987 avec le 1/N). En walk-forward 2019–2026, le contrôle passif 1/11 Buy&amp;Hold sans aucun ordre atteint même 0,840 contre 0,825 pour PPO BASE. Troisième verrou : l’environnement renvoie terminated=True au lieu de truncated=True à la fin des 252 jours, coupant le bootstrapping de V(s_T). Quatrième verrou : fort covariate shift macroéconomique sur dgs3mo et t10y2y. Ces quatre verrous ont été directement testés et levés dans l’étude exploratoire Phase 5 (Exp. 9 BPTT et Exp. 10 Meta-PPO).</aside>
 </section>
   </main>
 </div>
@@ -800,7 +836,7 @@ tr:last-child td {
   <span id="hud-section" class="badge"></span>
   <span class="sep">|</span>
   <button id="btn-prev" type="button" title="Diapositive précédente (←)">←</button>
-  <span id="hud-counter">1 / 20</span>
+  <span id="hud-counter">1 / 21</span>
   <button id="btn-next" type="button" title="Diapositive suivante (→ / Espace)">→</button>
   <span class="sep">|</span>
   <button id="btn-notes" type="button" title="Afficher/masquer les notes orateur (N)">Notes (N)</button>
