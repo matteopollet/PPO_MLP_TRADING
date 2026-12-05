@@ -1,0 +1,28 @@
+<section id="phase6">
+<p class="eyebrow">Phase 6 · Contrôle positif &amp; dissection (30 seeds, VLab)</p>
+<h2 style="font-size:54px; margin-bottom:24px">Et s’il y avait un signal&#160;? Un IC connu pour tester l’agent</h2>
+<div class="row" style="gap:40px; align-items:stretch">
+<div class="in" style="--i:0; flex:1.45; display:flex; flex-direction:column; gap:14px">
+<img src="assets/exp11_sharpe_gain_vs_ic.png" alt="Gain de Sharpe sur 1/N en fonction de l’IC du signal synthétique, val et test, pour PPO BASE, PPO LOOSE, BPTT et une règle oracle" style="width:100%; height:auto; display:block; border-radius:4px">
+<p style="font-size:21px">Feature ajoutée&#160;: rendement tradable <b style="color:#161B26">Open[t+1]→Open[t+6]</b> + bruit orthogonalisé, IC <b style="color:#161B26">exact</b> par actif et par split.</p>
+<table style="font-size:21px">
+<tr><th style="text-align:left">Test 2022–2026</th><th style="text-align:right">IC 0</th><th style="text-align:right">IC 0,10</th><th style="text-align:right">IC 0,20</th><th style="text-align:right">IC 0,50</th></tr>
+<tr class="hl"><td><b>PPO BASE</b> (τ 2, bande 20 %)</td><td style="text-align:right">0,54</td><td style="text-align:right">0,54</td><td style="text-align:right">0,54</td><td style="text-align:right"><b>0,54</b></td></tr>
+<tr><td>PPO LOOSE (τ 1, bande 5 %)</td><td style="text-align:right">0,23</td><td style="text-align:right">0,24</td><td style="text-align:right">0,26*</td><td style="text-align:right">0,39*</td></tr>
+<tr><td style="color:#4A5160">Règle oracle w ∝ e<sup>0,5·s</sup> (hebdo)</td><td style="text-align:right; color:#4A5160">0,29</td><td style="text-align:right; color:#4A5160">0,55</td><td style="text-align:right; color:#4A5160">0,82</td><td style="text-align:right; color:#4A5160">1,65</td></tr>
+</table>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:22px">
+<div class="box key in" style="--i:1; padding:20px 26px">
+<h3 style="font-size:29px; color:#7F5A1C; margin-bottom:8px">Exp. 11 · Verdict</h3>
+<p style="font-size:21px"><b style="color:#161B26">La cage rend BASE sourd</b>, même à IC 0,5. Desserré, PPO apprend le signal (*&#160;significatif dès IC 0,20) mais n’en capte que <b style="color:#161B26">12 %</b> et ne bat jamais le 1/N (39 rotations/an). <b style="color:#161B26">IC minimal exploitable net de 10 bps ≈ 0,09</b> (0,20 pour battre 1/N significativement)&#160;: nos meilleurs prédicteurs sont à IC ≈ 0.</p>
+</div>
+<div class="box key in" style="--i:2; padding:20px 26px">
+<h3 style="font-size:29px; color:#7F5A1C; margin-bottom:8px">Ce que BASE a appris</h3>
+<p style="font-size:21px">Cash voulu <b style="color:#161B26">9,1 % ± 0,1 %</b>, écart actif 0,8 %, R² régime = 0,02&#160;: <b style="color:#161B26">un portefeuille constant</b>. La règle «&#160;1/N + 50 % cash si VIX &gt; 25&#160;» (calibrée 2011–2021) fait <b style="color:#161B26">0,40</b> en test et 0,72 en WF (BASE 0,54 / 0,82)&#160;: ne pas faire de timing était le bon choix.</p>
+</div>
+</div>
+</div>
+<div class="foot"><p>Phase 6 exploratoire · contrôle positif &amp; dissection</p><p class="num"></p></div>
+<aside>Le jury demande toujours : votre agent est-il incapable d’exploiter un signal, ou n’y a-t-il simplement pas de signal ? Pour trancher, on fabrique un signal dont on connaît exactement la qualité : le vrai rendement des 5 prochains jours, bruité pour que sa corrélation avec la cible vaille exactement 0, 0,02, 0,05, 0,10, puis 0,2, 0,3 et 0,5. Trente seeds par niveau. Premier résultat : PPO BASE ne bouge pas, même à IC 0,5, alors qu’une règle triviale qui pondère selon le signal atteint un Sharpe de 1,65 en test. La cage, tau = 2 et bande de 20 %, rend donc l’agent sourd à n’importe quel signal. C’est voulu, et c’est le bon choix quand il n’y a pas de signal. Deuxième résultat : en desserrant la cage, PPO apprend bien le signal, de façon significative dès un IC de 0,20, mais il n’en capte que 12 % et ses 39 rotations par an l’empêchent de battre le 1/N. Troisième résultat : la règle oracle montre qu’il faut un IC d’environ 0,09 rien que pour égaler le 1/N une fois les frais payés, et 0,20 pour le battre significativement. Nos meilleurs prédicteurs réels, LightGBM et FinBERT, sont à IC proche de 0. Le verrou est donc bien l’information. À droite, la dissection des 30 checkpoints : l’agent veut 9,1 % de cash, à 0,1 % près, quel que soit le VIX ou la volatilité. C’est un portefeuille constant. Et une règle de timing simple sur le VIX, calibrée sans regarder le test, fait moins bien que lui en test comme en walk-forward.</aside>
+</section>

@@ -2,7 +2,7 @@
 
 Chronologie des étapes, des décisions prises et de leurs raisons. Les chiffres détaillés sont dans
 [resultats_phase2.md](resultats_phase2.md), [resultats_phase3.md](resultats_phase3.md),
-[resultats_phase4.md](resultats_phase4.md) et [resultats_phase5.md](resultats_phase5.md) ; les commits cités se retrouvent avec `git show <hash>`.
+[resultats_phase4.md](resultats_phase4.md), [resultats_phase5.md](resultats_phase5.md) et [resultats_phase6.md](resultats_phase6.md) ; les commits cités se retrouvent avec `git show <hash>`.
 
 ---
 
@@ -165,6 +165,34 @@ sur le serveur de l'école, avec assez de seeds pour trancher et en optimisant l
 - **Exp. 9 (BPTT) :** val `1,205` ≈ BASE `1,196` (19/30 seeds figées à `epoch 0`, 11/30 actives à `1,295`), mais chute nette en test (`0,351 ± 0,252`, Memmel $p = 0{,}001$) et en WF (`+0,131`, $p = 0{,}004$, turnover `20–35 /an`). Le verrou journalier est bien l'information, pas PPO.
 - **Exp. 10 (Meta-PPO & Yang et al. 2020) :** vraie rotation active ($\sigma$ `13–38 %`, turnover `5,6 /an`), **#1 en test** (`0,572 ± 0,068`, Ensemble `0,591`, MDD `−15,3 %`) et bat nettement les trois variantes de *Yang et al.* partout (`−0,03` à `0,38` en test) ; mais non significatif face au bruit de marché (Memmel $p = 0{,}724$ vs `1/N`, $p = 0{,}406$ vs `1/5`) et derrière `1/5` / `1/N` en val (`1,091`) et en WF (`0,763`).
 
+## Étape 9 — Phase 6 : contrôle positif, dissection de la politique et CI (5 déc. 2026) (PR #14, #15)
+
+**Commits & PRs :**
+- **PR #15** (`c99b206` → `31f861c`, fusion `fb85ba5`) : flag `truncate` optionnel dans `PortfolioTradingEnv`
+  (défaut inchangé), **Exp. 11** (`experiments/exp11_synthetic_ic.py`) et ses résultats VLab (30 seeds × 7 IC).
+- **PR #14** (`96ff134` → `3383b73`, fusion `794be99`) : GitHub Action `pytest`, dissection post-hoc
+  (`experiments/exp_dissection.py`) et ses résultats VLab.
+
+| Décision / incident | Pourquoi |
+|---|---|
+| Signal synthétique = rendement Open[t+1]→Open[t+6] + bruit **orthogonalisé** par actif et par split | L'IC empirique vaut exactement la cible sur chaque split (test unitaire), et le même bruit sert pour tous les IC : seule l'intensité change. |
+| Grille étendue à IC 0,2 / 0,3 / 0,5 (`--ext`) | À IC ≤ 0,10, aucun agent ne décollait. Un contrôle positif qui ne devient jamais positif ne répond pas à la question. |
+| Règle oracle non apprise `w ∝ exp(0,5·s)` en référence | Sépare « le signal est exploitable net de frais » de « l'agent sait l'exploiter », et donne l'IC minimal exploitable. |
+| Gain mesuré aussi contre la même méthode à IC = 0 | Retire les effets mécaniques (cash de BASE, frais de LOOSE) pour isoler l'exploitation du signal. |
+| Dissection sur les poids **voulus** (avant la bande) | Les poids exécutés de BASE sont de la dérive (99,4 % de jours sans ordre) ; seuls les poids voulus montrent la politique. |
+| Règle VIX calibrée sur 2011–2021 seulement, puis WF recalibré chaque année | Aucune information du test dans le choix de (x, y). |
+| **Incident :** PPO lancé sur le GPU | `LD_LIBRARY_PATH` rendait CUDA visible ; relancé avec `CUDA_VISIBLE_DEVICES=` (PPO-MLP est plus lent sur le T4). |
+| **Incident :** token GitHub sans accès aux checks | Le statut de la CI n'est pas lisible par l'API ; la recette exacte de la CI a été rejouée dans un venv neuf sur VLab (58 tests verts). |
+
+**Résultats ([resultats_phase6.md](resultats_phase6.md)) :**
+- **Exp. 11 :** PPO BASE ignore le signal même à IC 0,5 (0,54 en test, contre 1,65 pour la règle oracle) : la cage
+  le rend sourd. PPO LOOSE exploite le signal de façon significative dès IC 0,20, mais n'en capte que 12 % et ne bat
+  jamais le 1/N (39 rotations/an). IC minimal exploitable net de 10 bps ≈ 0,09 (0,20 pour battre le 1/N
+  significativement), alors que nos meilleurs prédicteurs sont à IC ≈ 0.
+- **Dissection :** BASE veut 9,1 % ± 0,1 % de cash et 0,8 % d'écart actif, sans aucune dépendance au régime
+  (R² = 0,02). Meta-PPO fait un vrai timing de volatilité, mais instable. La règle « 1/N + 50 % de cash si VIX > 25 »
+  fait moins bien que BASE en test (0,40 contre 0,54) et en WF (0,72 contre 0,82).
+
 ## Bilan
 
 - **Ce qui a vraiment compté :** maîtriser les frais de transaction, via la paramétrisation des actions.
@@ -179,4 +207,7 @@ sur le serveur de l'école, avec assez de seeds pour trancher et en optimisant l
   domine nettement l'ensemble glissant de Yang et al. (2020) et finit #1 en test (`0,57`, Ensemble `0,59`), mais sans
   surperformance statistiquement significative face aux mix statiques (`1/5`, `1/N`) en test ni sur le walk-forward
   2019–2026.
+- **Phase 6 (contrôle positif) :** la cage de BASE le rend sourd à tout signal, mais même desserré ou par
+  gradient exact, aucun agent ne bat le 1/N sous un IC d'environ 0,2 à 0,5. L'oracle fixe le seuil
+  d'exploitabilité à IC ≈ 0,09 net de frais : le verrou reste l'information.
 - **Pas fait :** phase 1 (mono-actif), news horodatées à la minute, signaux fondamentaux ou intraday.
