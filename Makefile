@@ -19,7 +19,7 @@ smoke:
 # régénère tableaux et figures depuis les CSV sauvés dans experiments/results/ (sans réentraîner, < 30 s).
 # Dissection, diagnostics et figures de poids du test final rechargent les checkpoints (non versionnés) : exclus.
 reports:
-	for e in exp6c_news exp7_seeds exp8_hpo exp9_bptt exp10_meta exp11_synthetic_ic; do \
+	for e in exp6c_news exp7_seeds exp8_hpo exp9_bptt exp10_meta exp11_synthetic_ic exp12_ic_breadth; do \
 		$(PY) -m experiments.$$e --report-only || exit 1; done
 
 # RÉENTRAÎNE l'évaluation finale (BASE, 5 seeds x 200k pas, val + test) et écrase experiments/results/final/
