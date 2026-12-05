@@ -1,0 +1,10 @@
+{
+  "x": 0.5,
+  "y": 25,
+  "Sharpe calib.": 0.9763300602301366,
+  "walkforward_chained_sharpe": {
+    "R\u00e8gle VIX (recalibr\u00e9e/an)": 0.7179047570448152,
+    "Agent (m\u00e9diane seeds)": 0.8228060754659199,
+    "1/N mensuel": 0.8075151229522138
+  }
+}
