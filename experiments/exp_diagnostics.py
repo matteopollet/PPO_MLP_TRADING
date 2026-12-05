@@ -350,7 +350,6 @@ def _eval_walkforward(ds, wf_dir, fee=0.001, n_boot=5000):
 
     # Les 7 transitions d'année dans _chain relient la clôture de Y à 1.0 en début de Y+1 (rendement artificiel 0)
     intra_year = wf_curves.index[1:].year == wf_curves.index[:-1].year
-    rf_full = ds["rf"][wf_idx]
     rf_intra = ds["rf"][wf_idx[:-1]][intra_year]
 
     periods = [(f"{y}-01-01", f"{y}-12-31") for y in YEARS]

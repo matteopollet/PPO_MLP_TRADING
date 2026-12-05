@@ -109,7 +109,6 @@ def figures(split, ds, out, configs):
 
 
 def ic_figure(ic):
-    import matplotlib.pyplot as plt
     piv = ic.pivot(index="fenêtre", columns="split", values="IC moyen").loc[ic["fenêtre"].unique(), ["train", "val", "test"]]
     ax = piv.plot.bar(figsize=(9, 4), rot=0)
     ax.axhline(0, c="k", lw=0.8)

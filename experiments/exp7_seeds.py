@@ -10,7 +10,6 @@ Usage : python -m experiments.exp7_seeds [--seeds 30] [--n-jobs 18] [--report-on
 """
 import argparse
 
-import numpy as np
 import pandas as pd
 from scipy import stats
 
