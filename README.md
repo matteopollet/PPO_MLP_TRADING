@@ -6,7 +6,8 @@ Projet de groupe en IA : **allocation dynamique de portefeuille boursier par Rei
 - **[Cadrage du projet (sujet, objectifs, données, métriques, expérimentations, notation)](docs/cadrage_projet_trading_rl.md)**
 - **[Rapport complet de Deep Research (audité & vérifié)](docs/rapport_deep_research_trading_rl.md)**
 - **[Journal du projet (chronologie & décisions)](docs/journal.md)**
-- **Résultats détaillés :** [Phase 2 (ablations & test)](docs/resultats_phase2.md) · [Phase 3 (news FinBERT)](docs/resultats_phase3.md) · [Phase 4 (30 seeds & HPO)](docs/resultats_phase4.md) · [Phase 5 exploratoire (diagnostics, BPTT & méta-allocation)](docs/resultats_phase5.md)
+- **Résultats détaillés :** [Phase 2 (ablations & test)](docs/resultats_phase2.md) · [Phase 3 (news FinBERT)](docs/resultats_phase3.md) · [Phase 4 (30 seeds & HPO)](docs/resultats_phase4.md) · [Phase 5 exploratoire (diagnostics, BPTT & méta-allocation)](docs/resultats_phase5.md) · [Phase 6 (contrôle positif & dissection)](docs/resultats_phase6.md)
+- **[Fiche soutenance : questions pièges & minutage](docs/qa_soutenance.md)**
 
 ## Modalités de notation & Livrables
 - **Présentation finale (critère principal de la note) :** narration claire de la démarche, justification des choix (env, données, MDP, anti-biais), graphiques lisibles (courbes d'équité, drawdowns, allocations, tableaux multi-seeds vs baselines) et recul critique.
@@ -39,7 +40,9 @@ PPO_MLP_TRADING/
 │   ├── resultats_phase3.md                   # Synthèse Phase 3 (news FNSPID + FinBERT)
 │   ├── resultats_phase4.md                   # Synthèse Phase 4 (30 seeds & HPO 60 configs)
 │   ├── resultats_phase5.md                   # Synthèse Phase 5 exploratoire (diagnostics, BPTT, Meta-PPO & Yang)
-│   └── presentation/                         # 21 diapositives HTML/CSS (19 principales + 2 backup Q&A, export autonome)
+│   ├── resultats_phase6.md                   # Synthèse Phase 6 (contrôle positif Exp. 11, dissection, règle VIX)
+│   ├── qa_soutenance.md                      # Questions pièges chiffrées & minutage
+│   └── presentation/                         # 22 diapositives HTML/CSS (20 principales + 2 backup Q&A, export autonome)
 ├── data/
 │   └── snapshot/                             # Snapshots hors-ligne versionnés (.csv.gz : market, stocks, news)
 ├── src/
@@ -48,10 +51,10 @@ PPO_MLP_TRADING/
 │   ├── models/                               # Extracteurs PyTorch/SB3 (MLP, Causal 1D-CNN, EIIE, Gated Fusion), LightGBM OOF & BPTT
 │   ├── eval/                                 # Métriques (Sharpe/Calmar/DSR/Memmel/PR), baselines NumPy, Yang et al., graphiques
 │   └── train.py                              # Entraînement unifié SB3 (PPO, A2C, SAC, RecurrentPPO)
-├── experiments/                              # Scripts d'expériences (exp2 à exp10, exp_diagnostics, final_test.py) & résultats
+├── experiments/                              # Scripts d'expériences (exp2 à exp11, exp_diagnostics, exp_dissection, final_test.py) & résultats
 ├── notebooks/
 │   └── demo_trading_rl.ipynb                 # Notebook de démo/rendu exécutable hors-ligne de bout en bout
-├── tests/                                    # Suite de 51 tests unitaires pytest (env, causalité, stats, BPTT, meta-env)
+├── tests/                                    # Suite de 58 tests unitaires pytest (env, causalité, stats, BPTT, meta-env, signal synthétique), lancée en CI
 ├── requirements.txt                          # Dépendances Python exactes
 └── README.md
 ```
@@ -61,17 +64,18 @@ PPO_MLP_TRADING/
 ## État d'avancement
 
 - [x] Données : 10 ETFs + macro FRED CSV (`VIXCLS`, `DGS3MO`, `T10Y2Y`), features causales, snapshots hors-ligne `.csv.gz` (`src/data/dataset.py`)
-- [x] `PortfolioTradingEnv` & `MetaPortfolioEnv` + suite de **51 tests** pytest (`src/envs/`, `tests/`)
+- [x] `PortfolioTradingEnv` & `MetaPortfolioEnv` + suite de **58 tests** pytest (GitHub Action `.github/workflows/tests.yml`) (`src/envs/`, `tests/`)
 - [x] Métriques (dont DSR, PSR, Memmel, Politis–Romano), baselines 100 % NumPy (+ contrôles `1/11` et `Yang et al.`), graphiques (`src/eval/`)
 - [x] **Phase 2 terminée** : Exp. 2 à 6 (récompenses, algos, architectures, hybride LightGBM, robustesse frais & walk-forward), évaluation finale sur le test, notebook de démo
 - [x] **Phase 3 terminée** : extension news (FinBERT sur FNSPID), Exp. 6c (30 seeds + contrôle relâché), calculée sur le serveur GPU de l'école
 - [x] **Phase 4 terminée** : conclusions consolidées à **30 seeds** (ablations Exp. 7 avec correction de Holm, test final et walk-forward 30 seeds) et recherche de 60 configs d'hyperparamètres (Exp. 8), sur le serveur de l'école
 - [x] **Phase 5 exploratoire terminée** : diagnostics post-hoc (30 checkpoints VLab, contrôles `1/11`, Memmel / Politis–Romano), **Exp. 9** (gradient exact BPTT vs PPO, 30 seeds + WF) et **Exp. 10** (méta-allocation mensuelle `Meta-PPO` sur 5 stratégies + `Yang et al. 2020`, 30 seeds + WF)
+- [x] **Phase 6 terminée** : **Exp. 11** (contrôle positif, signal synthétique d'IC exact de 0 à 0,5 ; PPO BASE / desserré / BPTT / règle oracle, 30 seeds) et dissection post-hoc de la politique (régressions de régime, règle « 1/N + cash si VIX > y »)
 
-**Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md) · [docs/resultats_phase3.md](docs/resultats_phase3.md) (news) · [docs/resultats_phase4.md](docs/resultats_phase4.md) (30 seeds, HPO) · [docs/resultats_phase5.md](docs/resultats_phase5.md) (diagnostics, BPTT & méta-allocation) · Chronologie et décisions : [docs/journal.md](docs/journal.md)**
+**Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md) · [docs/resultats_phase3.md](docs/resultats_phase3.md) (news) · [docs/resultats_phase4.md](docs/resultats_phase4.md) (30 seeds, HPO) · [docs/resultats_phase5.md](docs/resultats_phase5.md) (diagnostics, BPTT & méta-allocation) · [docs/resultats_phase6.md](docs/resultats_phase6.md) (contrôle positif & dissection) · Chronologie et décisions : [docs/journal.md](docs/journal.md)**
 
 ```bash
-.venv/bin/python -m pytest -q tests                      # 51 tests pytest
+.venv/bin/python -m pytest -q tests                      # 58 tests pytest
 .venv/bin/python -m experiments.exp2_rewards [--round2]  # Exp. 2 (val)
 .venv/bin/python -m experiments.exp3_algos               # Exp. 3 (val)
 .venv/bin/python -m experiments.exp4_architectures       # Exp. 4 (val)
@@ -86,6 +90,8 @@ PPO_MLP_TRADING/
 .venv/bin/python -m experiments.exp_diagnostics --ckpt-dir experiments/checkpoints/final_30seeds  # Diagnostics post-hoc
 .venv/bin/python -m experiments.exp9_bptt --seeds 30 --n-jobs 18 --device cpu   # Exp. 9 : BPTT vs PPO (--report-only)
 .venv/bin/python -m experiments.exp10_meta --seeds 30 --n-jobs 18               # Exp. 10 : Meta-PPO & Yang (--report-only)
+.venv/bin/python -m experiments.exp11_synthetic_ic --seeds 30 --n-jobs 18       # Exp. 11 : contrôle positif (--ext IC élevés, --report-only)
+.venv/bin/python -m experiments.exp_dissection                                   # Dissection post-hoc + règle VIX (checkpoints requis)
 ```
 Les scripts de Phase 2 (`exp2` à `exp6`, `final_test`) lancent par défaut 5 seeds en parallèle (1 process par run), et les scripts de Phase 3/4 (`exp6c_news`, `exp7_seeds`, `final_test --seeds 30`, `exp8_hpo`) utilisent **30 seeds** ; tous écrivent dans `experiments/results/<exp>/`.
 Durées indicatives (12 cœurs) : Exp. 2 ≈ 3 min/tour, Exp. 3 et 4 ≈ 13 min (LSTM), Exp. 5 ≈ 1 min, final < 1 min, Exp. 6 ≈ 3 min.
@@ -123,7 +129,7 @@ Le notebook lit directement les snapshots `.csv.gz` versionnés dans `data/snaps
 
 ## Présentation finale
 
-Les **21 diapositives** (19 principales + 2 backup Q&A, HTML/CSS, notes orateur incluses) vivent dans [`docs/presentation/`](docs/presentation/) (`deck.json`, `deck.css`, `slides/*.html`).
+Les **22 diapositives** (20 principales + 2 backup Q&A, HTML/CSS, notes orateur incluses) vivent dans [`docs/presentation/`](docs/presentation/) (`deck.json`, `deck.css`, `slides/*.html`).
 
 - **Ouvrir la présentation :** ouvrir le fichier autonome hors-ligne `docs/presentation/presentation_standalone.html` directement dans n'importe quel navigateur (si absent ou après modification d'une slide, le régénérer via `python docs/presentation/build_standalone.py`). Navigation clavier : `←` / `→` / `Espace`, touche `N` pour afficher les notes orateur. On peut également servir le dossier localement avec `python3 -m http.server -d docs/presentation`.
 - **Exporter en PDF :** depuis `presentation_standalone.html` dans Chrome/Edge/Safari, utiliser **Imprimer** (`Cmd+P` / `Ctrl+P`) → **Enregistrer en PDF** (format paysage 16:9, option *Graphiques d'arrière-plan* activée — 1 diapositive par page).
