@@ -9,7 +9,7 @@ Analyse 100 % post-hoc des résultats `final_30seeds` (val 2019–2021, test 202
 - **Comparaison au contrôle `10/11·(1/N) + 1/11·Cash` (test)** : Tracking Error $= 0.42\,\%$/an, Information Ratio $= 0.48$, Memmel $z = 1.09$ ($p = 0.274$), Politis-Romano $p = 0.215$ (IC 95 % $\Delta\text{SR} = [-0.010, +0.046]$).
 - **Différence de Sharpe vs `1/N mensuel` (test, ensemble 30 seeds)** : $\Delta\text{SR} = +0.016$, Memmel $z = 1.01$ ($p = 0.314$), Politis-Romano $p = 0.241$ (IC 95 % $[-0.012, +0.043]$), PSR($>0$) $= 0.885$. Sur les 30 seeds individuelles : seulement **1/30** (Memmel) et **2/30** (Politis-Romano) atteignent $p < 0,05$ vs `1/N`.
 - **Walk-forward chaîné 2019–2026** (hors 7 pas inter-annuels) : $\rho = 0.9984$, $R^2 = 0.9967$, $\beta_{1/N} = 0.912$, Memmel vs `1/N` $z = 0.75$ ($p = 0.452$), Politis-Romano $p = 0.410$. Surtout, **`1/11 Buy&Hold`** atteint un Sharpe de **0.840** (MDD -24.6 %) contre **0.825** (MDD -25.7 %) pour l'agent.
-- **Inactivité liée à `trade_band = 0.20`** (1 checkpoint(s) dans `final_30seeds`) : **98.70 %** des jours test ont `turnover == 0` (16.0 jours de trade sur 1232, cash moyen 8.89 %) ; **99.60 %** sur la validation (3.0 jours de trade sur 756).
+- **Inactivité liée à `trade_band = 0.20`** (30 checkpoint(s) dans `final_30seeds`) : **99.39 %** des jours test ont `turnover == 0` (7.5 jours de trade sur 1232, cash moyen 8.79 %) ; **99.51 %** sur la validation (3.7 jours de trade sur 756).
 
 ## 2. Comparaison sur le test (2022–2026)
 
