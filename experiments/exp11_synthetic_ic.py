@@ -229,8 +229,26 @@ def report():
                           "p seeds (t vs 1/N)": stats.ttest_1samp(sh, ew_sr).pvalue if len(sh) > 1 else np.nan,
                           "Sharpe ensemble": mem["sr1"], "Memmel p": mem["p_value"], "PR p": pr["p_value"]})
     t = pd.DataFrame(table).sort_values(["split", "méthode", "IC"]).reset_index(drop=True)
+    # gain ATTRIBUABLE au signal : même méthode à IC = 0 comme référence (isole les effets mécaniques : cash, frais)
+    sig_rows = []
+    for split in ("val", "test"):
+        df, rets = _load(split)
+        a, b = split_bounds(ds["dates"], split)
+        rf = ds["rf"][a:b - 1].astype(np.float64)
+        for method in t[t.split == split]["méthode"].unique():
+            ref = method_name(method, 0.0)
+            x0 = df[df.config == ref].Sharpe.to_numpy()
+            for ic in sorted(t[(t.split == split) & (t["méthode"] == method)].IC):
+                name = method_name(method, ic)
+                x = df[df.config == name].Sharpe.to_numpy()
+                sig_rows.append({"split": split, "méthode": method, "IC": ic, "Δ Sharpe vs IC=0": x.mean() - x0.mean(),
+                                 "p Welch vs IC=0": stats.ttest_ind(x, x0, equal_var=False).pvalue
+                                 if ic > 0 and len(x) > 1 else np.nan,
+                                 "Memmel p vs IC=0": memmel_sharpe_test(rets[name], rets[ref], rf=rf)["p_value"]
+                                 if ic > 0 else np.nan})
+    t = t.merge(pd.DataFrame(sig_rows), on=["split", "méthode", "IC"])
     # Holm par split sur toutes les comparaisons (méthode, IC) vs 1/N : risque de faux positif global contrôlé
-    for col in ("Memmel p", "PR p"):
+    for col in ("Memmel p", "PR p", "Memmel p vs IC=0"):
         t[f"{col} (Holm)"] = t.groupby("split")[col].transform(lambda p: _holm(p.to_numpy()))
     t.to_csv(OUT / "summary_by_ic.csv", index=False)
     print(f"\n=== Exp. 11 : gain de Sharpe vs 1/N selon l'IC ===\n{t.round(3).to_string(index=False)}")
@@ -263,11 +281,11 @@ def report():
         for j in range(1, len(x)):
             if y[j - 1] <= 0 < y[j]:
                 cross = x[j - 1] + (x[j] - x[j - 1]) * (-y[j - 1]) / (y[j] - y[j - 1])
-        if np.isnan(cross) and y[0] > 0:
-            cross = x[0]
         sig = d[(d["gain vs 1/N"] > 0) & (d["Memmel p (Holm)"] < 0.05)].IC
-        thr.append({"split": split, "méthode": method, "IC seuil (gain > 0, interp.)": cross,
-                    "plus petit IC significatif (Memmel-Holm < 5 %)": sig.min() if len(sig) else np.nan})
+        own = d[(d["Δ Sharpe vs IC=0"] > 0) & (d["Memmel p vs IC=0 (Holm)"] < 0.05)].IC
+        thr.append({"split": split, "méthode": method, "IC seuil (gain vs 1/N passe > 0, interp.)": cross,
+                    "plus petit IC battant 1/N (Memmel-Holm < 5 %)": sig.min() if len(sig) else np.nan,
+                    "plus petit IC exploité vs IC=0 (Memmel-Holm < 5 %)": own.min() if len(own) else np.nan})
     thr = pd.DataFrame(thr)
     thr.to_csv(OUT / "ic_threshold.csv", index=False)
     print(f"\n=== IC minimal exploitable (net de 10 bps) ===\n{thr.round(3).to_string(index=False)}")
