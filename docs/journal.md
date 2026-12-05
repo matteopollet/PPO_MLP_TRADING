@@ -1,7 +1,8 @@
 # Journal du projet
 
 Chronologie des étapes, des décisions prises et de leurs raisons. Les chiffres détaillés sont dans
-[resultats_phase2.md](resultats_phase2.md), [resultats_phase3.md](resultats_phase3.md) et [resultats_phase4.md](resultats_phase4.md) ; les commits cités se retrouvent avec `git show <hash>`.
+[resultats_phase2.md](resultats_phase2.md), [resultats_phase3.md](resultats_phase3.md),
+[resultats_phase4.md](resultats_phase4.md) et [resultats_phase5.md](resultats_phase5.md) ; les commits cités se retrouvent avec `git show <hash>`.
 
 ---
 
@@ -144,14 +145,38 @@ sur le serveur de l'école, avec assez de seeds pour trancher et en optimisant l
 - Exp. 8 : BASE est 5e sur 61. La gagnante (t033) fait jeu égal avec BASE en val et en test (p = 0,33 et 0,76).
   Seul le taux d'apprentissage compte vraiment (ρ = −0,60), et toujours par le turnover.
 
+## Étape 8 — Livrables, diagnostics marché et Phase 5 exploratoire (5 déc. 2026) (PR #9, #10, #11, #12)
+
+**Commits & PRs :**
+- **PR #9** (`a3f7da2` → `65e5bb3`, fusion `9db44f7`) : nettoyage de `requirements.txt` (retrait de `vectorbt` et paquets inutilisés, ajout `scipy`) et alignement `README.md` / `journal.md`.
+- **PR #10** (`9496941` → `3e007de`, fusion `891c66d`) : ajout des tests d'incertitude marché (PSR, Memmel 2003, bootstrap par blocs stationnaires de Politis–Romano 1994), tests de causalité sur `dataset.py` (dont décalage FRED d'un jour) et diagnostic causal post-hoc (`experiments/exp_diagnostics.py` + contrôles `10/11·(1/N)+1/11·Cash` et `1/11 Buy&Hold`).
+- **PR #11** (`38ccb56` → `a7b0858`, fusion `6bfa43f`) : fiabilisation de la présentation (courbe des poids, drawdown SVG, 2 slides Backup Q&A, générateur autonome hors-ligne `build_standalone.py`) et mise à jour Phase 4 du notebook `notebooks/demo_trading_rl.ipynb`.
+- **PR #12** (`ef4adda` → `1e3fbeb`, fusion `09872f1`) : étude exploratoire **Phase 5** sur VLab (30 seeds & walk-forward 2019–2026) : statistiques exactes d'inactivité sur les 30 checkpoints VLab, **Exp. 9** (`src/models/bptt.py`, `experiments/exp9_bptt.py`), **Exp. 10** (`src/envs/meta_env.py`, `src/eval/yang_ensemble.py`, `experiments/exp10_meta.py`), suite portée à **51 tests** pytest et synthèse [resultats_phase5.md](resultats_phase5.md).
+
+| Décision | Pourquoi |
+|---|---|
+| Séparation stricte *Phases 1–4 confirmatoire* vs *Phase 5 exploratoire* | La Phase 5 a été conçue après observation du jeu de test ; toute performance sur 2022–2026 doit donc être contrôlée par walk-forward complet 2019–2026 (240 runs/méthode) et tests de Memmel / Politis–Romano. |
+| Contrôles passifs `10/11+Cash` et `1/11 Buy&Hold` + tests Memmel / Politis–Romano | Distinguer la reproductibilité inter-seeds (`p = 0,004` sur un seul historique) de la significativité face à l'incertitude de marché (`p = 0,314`), et isoler l'effet mécanique des ~9 % de cash. |
+| Exp. 9 : BPTT différentiable exact (`MLP [64,64]`, sans cage) | Trancher définitivement si la quasi-inactivité de `PPO BASE` venait de PPO / `tau=2` / `trade_band=0,20` ou du faible rapport signal/bruit des features journalières. |
+| Exp. 10 : Méta-allocation mensuelle (`Meta-PPO`, 5 stratégies causales) + `Yang et al. (2020)` | Combler l'écart du cadrage (ensemble glissant de Yang et al.) et tester un problème RL mieux posé (fréquence mensuelle, action libre $\Delta^4$, `truncated=True`, macro stationnaire). |
+
+**Résultats ([resultats_phase5.md](resultats_phase5.md)) :**
+- **Diagnostics BASE (30 checkpoints VLab) :** `99,39 %` des jours test à turnover nul (`99,51 %` en val), `8,79 %` de cash moyen, $R^2 = 0{,}9987$ et $\beta = 0{,}907$ vs `1/N` ; Memmel $p = 0{,}314$ (test) et $p = 0{,}452$ (WF) ; en WF 2019–2026, `1/11 Buy&Hold` sans ordre atteint `0,840` contre `0,825` pour PPO BASE.
+- **Exp. 9 (BPTT) :** val `1,205` ≈ BASE `1,196` (19/30 seeds figées à `epoch 0`, 11/30 actives à `1,295`), mais chute nette en test (`0,351 ± 0,252`, Memmel $p = 0{,}001$) et en WF (`+0,131`, $p = 0{,}004$, turnover `20–35 /an`). Le verrou journalier est bien l'information, pas PPO.
+- **Exp. 10 (Meta-PPO & Yang et al. 2020) :** vraie rotation active ($\sigma$ `13–38 %`, turnover `5,6 /an`), **#1 en test** (`0,572 ± 0,068`, Ensemble `0,591`, MDD `−15,3 %`) et bat nettement les trois variantes de *Yang et al.* partout (`−0,03` à `0,38` en test) ; mais non significatif face au bruit de marché (Memmel $p = 0{,}724$ vs `1/N`, $p = 0{,}406$ vs `1/5`) et derrière `1/5` / `1/N` en val (`1,091`) et en WF (`0,763`).
+
 ## Bilan
 
 - **Ce qui a vraiment compté :** maîtriser les frais de transaction, via la paramétrisation des actions.
 - **Ce qui n'a rien apporté :** la récompense, l'algorithme, l'architecture, les prévisions supervisées.
-- **Conclusion :** l'agent apprend un 1/N robuste légèrement incliné, pas une source d'alpha. C'est un résultat
-  négatif, mais solide et démontré proprement.
+- **Conclusion confirmatoire (Phases 1–4) :** l'agent journalier apprend un `10/11·(1/N) + 1/11·Cash` quasi figé (`99,39 %` de jours sans trade, `8,79 %` de cash), pas une source d'alpha. C'est un résultat négatif, mais solide et démontré proprement.
 - **Phase 3 (news) :** le sentiment est réel mais déjà dans les prix quand on peut agir. Elle confirme que le
   facteur limitant est l'information, pas le modèle.
 - **Phase 4 (30 seeds, hyperparamètres) :** les conclusions tiennent, en plus net. BASE est sur un plateau : ni
   les ablations ni 60 configs optimisées ne la battent.
-- **Pas fait :** phase 1 (mono-actif), ensemble à la Yang et al.
+- **Phase 5 (exploratoire post-diagnostic) :** l'Exp. 9 (BPTT) tranche définitivement que le verrou journalier est
+  l'information, pas PPO ni la cage d'action ; l'Exp. 10 (Meta-PPO mensuel) démontre une vraie rotation active qui
+  domine nettement l'ensemble glissant de Yang et al. (2020) et finit #1 en test (`0,57`, Ensemble `0,59`), mais sans
+  surperformance statistiquement significative face aux mix statiques (`1/5`, `1/N`) en test ni sur le walk-forward
+  2019–2026.
+- **Pas fait :** phase 1 (mono-actif), news horodatées à la minute, signaux fondamentaux ou intraday.
