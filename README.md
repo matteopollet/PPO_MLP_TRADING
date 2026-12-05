@@ -126,6 +126,13 @@ jupyter notebook notebooks/demo_trading_rl.ipynb
 *(Ou ouvrir `notebooks/demo_trading_rl.ipynb` dans JupyterLab / VS Code avec le noyau `.venv`, puis cliquer sur **Run All**.)*
 Le notebook lit directement les snapshots `.csv.gz` versionnés dans `data/snapshot/` ainsi que les tableaux/figures consolidés dans `experiments/results/` : il s'exécute **100 % hors-ligne**, sans accès réseau.
 
+### Reproductibilité
+
+- **Versions figées** : `requirements.txt` garde les plages lisibles, `requirements.lock` fixe chaque paquet (`==`, Python 3.12). La CI installe torch CPU à la version du lock puis `pip install -r requirements.lock`.
+- **Makefile** : `make install` (crée `.venv` depuis le lock), `make test`, `make smoke` (test de non-régression, quelques secondes), `make reports` (régénère tableaux et figures des Exp. 6c à 11 depuis les CSV de `experiments/results/`, sans réentraîner, < 30 s), `make final` (**réentraîne** l'évaluation finale, 5 seeds : ~35 s sur 12 cœurs, résultats identiques au bit près sur la même machine).
+- **Docker** : `docker build -t ppo-mlp-trading . && docker run --rm ppo-mlp-trading` lance les tests dans un Linux `python:3.12-slim` avec les versions du lock.
+- **Non-régression** (`tests/test_regression.py`) : mini PPO (seed 0, 2 048 pas) évalué sur la validation ; deux runs de même seed doivent donner exactement les mêmes métriques, et le Sharpe / la valeur finale doivent rester à 0,1 % (relatif) de `tests/regression_reference.json` (l'écart macOS / Linux mesuré est ~1e-6). Après un changement voulu : `UPDATE_REGRESSION=1 pytest tests/test_regression.py`.
+
 ---
 
 ## Présentation finale
