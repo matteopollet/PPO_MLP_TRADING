@@ -1,0 +1,26 @@
+<section id="backup_stats">
+<p class="eyebrow">Backup Q&amp;A · Analyse statistique</p>
+<h2 style="margin-bottom:40px">DSR, aléa de seed vs aléa de marché, et contrôle 10/11</h2>
+<div class="grid3">
+<div class="card in" style="--i:0">
+<h3>DSR(16) = 0,33 → DSR(76) = 0,42</h3>
+<p style="font-size:25px; margin-bottom:14px">Le seuil d’attente du DSR dépend de √Var(<i>SR</i>) sur les essais, pas seulement de <i>N</i>.</p>
+<p style="font-size:25px; margin-bottom:14px">Les 60 essais HPO étant regroupés autour de <b style="color:#161B26">BASE</b>, <b style="color:#161B26">sr_var chute de 0,41 à 0,20</b> (~90 essais totaux sur le projet), ce qui abaisse le seuil <i>SR</i><sub>0</sub>.</p>
+<p style="font-size:25px; color:#7F5A1C; font-weight:600">Verdict inchangé&#160;: 0,33 et 0,42 ≪ 0,95.</p>
+</div>
+<div class="card in" style="--i:1">
+<h3>Test sur seeds ≠ test sur marché</h3>
+<p style="font-size:25px; margin-bottom:14px"><b style="color:#161B26">Aléa d’entraînement (30 seeds)</b>&#160;: p = 0,004 (70 % des seeds &gt; 1/N). Mesure la reproductibilité sur <i>un seul</i> historique.</p>
+<p style="font-size:25px; margin-bottom:14px"><b style="color:#161B26">Aléa de marché (rendements)</b>&#160;: test de Memmel&#160;: <b>z = 1,01 (p = 0,314)</b> ; walk-forward 8 ans&#160;: <b>z = 0,75 (p = 0,452)</b>.</p>
+<p style="font-size:25px; color:#7F5A1C; font-weight:600">Aucun écart significatif face au bruit de marché.</p>
+</div>
+<div class="card in" style="--i:2">
+<h3>Contrôle 10/11·(1/N) + 1/11·Cash</h3>
+<p style="font-size:25px; margin-bottom:14px">Sur le test, l’agent garde ≈ 9 % (≈ 1/11) de cash rémunéré (DGS3MO) et répartit 10/11 sur les 10 ETF.</p>
+<p style="font-size:25px; margin-bottom:14px">Régression des rendements vs 1/N&#160;: <b style="color:#161B26">R² = 0,9987</b> et <b style="color:#161B26">β = 0,907 ≈ 10/11</b>.</p>
+<p style="font-size:25px; color:#7F5A1C; font-weight:600">Le creux réduit (−16 %) vient du coussin de cash, pas d’un timing.</p>
+</div>
+</div>
+<div class="foot"><p>Backup Q&amp;A · Statistiques et contrôle passif</p><p class="num"></p></div>
+<aside>Trois questions fréquentes sur la statistique. 1) Pourquoi le DSR monte-t-il de 0,33 (16 essais) à 0,42 (76 essais) ? Parce que dans la formule de Bailey et López de Prado, le maximum attendu sous H0 est proportionnel à l’écart-type des Sharpe entre essais : les 16 essais initiaux allaient de 0,04 à 1,19 (variance 0,41), alors que les 60 essais HPO sont très groupés autour du plateau (variance globale 0,20, sur environ 90 essais au total sur tout le projet). On reste néanmoins très loin de 0,95. 2) Ne pas confondre p = 0,004 sur les 30 seeds (qui ne teste que le hasard d’initialisation sur une trajectoire de marché unique) avec un test sur l’aléa de marché : le test de Memmel sur l’écart de Sharpe donne z = 1,01 (p = 0,314), et le walk-forward sur 8 ans donne z = 0,75 (p = 0,452). 3) Le portefeuille témoin 10/11·(1/N) + 1/11·Cash montre que l’amortissement du drawdown et la parité de Sharpe sont expliqués mécaniquement par les 9 % de cash (R² = 0,9987, β = 0,907).</aside>
+</section>

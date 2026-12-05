@@ -1,6 +1,6 @@
 <section id="test">
-<p class="eyebrow">Test final · 2022 → 2026, ouvert une seule fois</p>
-<h2>L’agent égale la meilleure règle simple, avec un drawdown plus faible</h2>
+<p class="eyebrow">Test final · 2022 → 2026 · config figée en validation</p>
+<h2>L’agent égale le 1/N (meilleure règle passive), avec un drawdown plus faible</h2>
 <table style="font-size:28px">
 <tr><th style="text-align:left; width:40%">Stratégie</th><th style="text-align:right">Sharpe</th><th style="text-align:right">Calmar</th><th style="text-align:right">Drawdown max</th><th style="text-align:right">Rotations / an</th></tr>
 <tr><td>Momentum 12-1, top 3</td><td style="text-align:right">0,57</td><td style="text-align:right">0,75</td><td style="text-align:right">−17,5 %</td><td style="text-align:right">6,5</td></tr>
@@ -12,6 +12,7 @@
 <tr><td>60/40 SPY/TLT</td><td style="text-align:right">−0,02</td><td style="text-align:right">0,12</td><td style="text-align:right">−26,9 %</td><td style="text-align:right">0,4</td></tr>
 <tr><td>Aléatoire (20 seeds)</td><td style="text-align:right">−1,28</td><td style="text-align:right">—</td><td style="text-align:right">−48,7 %</td><td style="text-align:right">218</td></tr>
 </table>
+<p class="small" style="margin-top:20px; color:#8A8F98">8<sup>e</sup> baseline — Cash&#160;: CAGR +4,2 %/an, drawdown 0 %, Sharpe non défini (excès de rendement nul).</p>
 <div class="foot"><p>Toutes les stratégies dans le même simulateur, frais de 10 bps inclus</p><p class="num"></p></div>
-<aside>Le moment de vérité : le test, ouvert une seule fois avec la configuration figée. Sur 30 entraînements, l’agent obtient un Sharpe de 0,54, contre 0,53 pour le 1/N. 70 % des seeds font mieux que le 1/N : l’avance est reproductible, mais minime. Le drawdown maximal est de 16 % contre presque 18 %. Seul le momentum fait un peu mieux en Sharpe. Notez le 60/40 : meilleure baseline en validation, pire du test, parce qu’en 2022 actions et obligations ont chuté ensemble. C’est la non-stationnarité en direct. La politique aléatoire, elle, perd la moitié de sa valeur : le simulateur facture bien les frais.</aside>
+<aside>Le moment de vérité : le test, sans aucune décision de sélection prise dessus, avec la configuration figée en validation. Sur 30 entraînements, l’agent obtient un Sharpe de 0,54, contre 0,53 pour le 1/N (la meilleure règle passive). 70 % des seeds font mieux que le 1/N : l’avance est reproductible sur les seeds, mais minime et non significative face au bruit de marché. Le drawdown maximal est de 16 % contre presque 18 %. Seul le momentum (règle active à 6,5 rotations/an) fait un peu mieux en Sharpe (0,57). La 8e baseline, Cash, affiche un CAGR de +4,2 %/an et un Sharpe non défini puisque l’excès de rendement sur le taux sans risque est nul. Notez le 60/40 : meilleure baseline en validation, pire du test, parce qu’en 2022 actions et obligations ont chuté ensemble. C’est la non-stationnarité en direct. La politique aléatoire, elle, perd la moitié de sa valeur : le simulateur facture bien les frais.</aside>
 </section>
