@@ -1,0 +1,82 @@
+{
+  "git_sha": "1ab0c13e2e259e49623be0c49249ae102add016f",
+  "git_dirty": true,
+  "timestamp_utc": "2026-12-05T16:50:35+00:00",
+  "hostname": "MacBook-Pro.local",
+  "python": "3.12.14",
+  "versions": {
+    "torch": "2.15.0",
+    "stable-baselines3": "2.9.2",
+    "sb3-contrib": "2.9.2",
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "data_sha256": {
+    "market.csv.gz": "114e42a021d775c2740df1f91f9a00c0c04d66fefd3bed2ba17660174f72ceb8",
+    "market_large50.csv.gz": "6f17f77dc5c50045312aecaddb7ed56b0ba19cc6de45193713dcee287e8ea769",
+    "market_stocks.csv.gz": "4a51a6d07cb46977a678166c03746de09afbeefdd67cd488274d59a72daddb6f",
+    "news_daily.csv.gz": "c08072aa28364c6fdebbf1881dd47663413cd64efeb87719c04ac1d0f18c42b0"
+  },
+  "exp": "exp12_ic_breadth",
+  "stage": "oracle",
+  "universes": [
+    "etf",
+    "large50"
+  ],
+  "horizons": [
+    5,
+    21
+  ],
+  "fees_bps": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "kappas": [
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    4.0
+  ],
+  "ics": [
+    0.0,
+    0.01,
+    0.02,
+    0.03,
+    0.04,
+    0.05,
+    0.06,
+    0.07,
+    0.08,
+    0.09,
+    0.1,
+    0.15,
+    0.2,
+    0.3
+  ],
+  "noise_seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032,
+    2033,
+    2034,
+    2035,
+    2036,
+    2037,
+    2038,
+    2039,
+    2040,
+    2041,
+    2042,
+    2043,
+    2044,
+    2045
+  ]
+}
