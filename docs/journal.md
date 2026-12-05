@@ -1,7 +1,7 @@
 # Journal du projet
 
 Chronologie des étapes, des décisions prises et de leurs raisons. Les chiffres détaillés sont dans
-[resultats_phase2.md](resultats_phase2.md) et [resultats_phase3.md](resultats_phase3.md) ; les commits cités se retrouvent avec `git show <hash>`.
+[resultats_phase2.md](resultats_phase2.md), [resultats_phase3.md](resultats_phase3.md) et [resultats_phase4.md](resultats_phase4.md) ; les commits cités se retrouvent avec `git show <hash>`.
 
 ---
 

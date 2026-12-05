@@ -5,10 +5,12 @@ Projet de groupe en IA : **allocation dynamique de portefeuille boursier par Rei
 ## Documentation du projet
 - **[Cadrage du projet (sujet, objectifs, données, métriques, expérimentations, notation)](docs/cadrage_projet_trading_rl.md)**
 - **[Rapport complet de Deep Research (audité & vérifié)](docs/rapport_deep_research_trading_rl.md)**
+- **[Journal du projet (chronologie & décisions)](docs/journal.md)**
+- **Résultats détaillés :** [Phase 2 (ablations & test)](docs/resultats_phase2.md) · [Phase 3 (news FinBERT)](docs/resultats_phase3.md) · [Phase 4 (30 seeds & HPO)](docs/resultats_phase4.md)
 
 ## Modalités de notation & Livrables
 - **Présentation finale (critère principal de la note) :** narration claire de la démarche, justification des choix (env, données, MDP, anti-biais), graphiques lisibles (courbes d'équité, drawdowns, allocations, tableaux multi-seeds vs baselines) et recul critique.
-- **Notebook à rendre (`notebooks/demo_trading_rl.ipynb`) :** notebook Jupyter propre, commenté et exécutable de bout en bout (« Run All ») démontrant concrètement que l'environnement, l'agent `PPO` et l'évaluation face aux baselines fonctionnent. *(Le code réutilisable vit dans `src/` et est importé dans le notebook.)*
+- **Notebook à rendre (`notebooks/demo_trading_rl.ipynb`) :** notebook Jupyter propre, commenté et exécutable de bout en bout hors-ligne (« Run All ») démontrant concrètement que l'environnement, l'agent `PPO` et l'évaluation face aux baselines fonctionnent. *(Le code réutilisable vit dans `src/` et est importé dans le notebook.)*
 
 ---
 
@@ -16,13 +18,12 @@ Projet de groupe en IA : **allocation dynamique de portefeuille boursier par Rei
 
 | Axe | Choix retenu |
 | :--- | :--- |
-| **Environnement Phase 1 (MVP mono-actif)** | `Gym-Trading-Env` (`SPY`, actions discrètes position-cible `{-1, -0.5, 0, 0.5, 1}`) |
-| **Environnement Phase 2 (Multi-actifs)** | `PortfolioTradingEnv` custom (`gymnasium.Env`, NumPy `np.float32`, exécution `Open[t+1]` + gap overnight, drift exact, frais 10 bps, cash rémunéré au taux sans risque $r_f$, simplexe $\Delta^N$ via `Box(-1, 1)` + `softmax(action / tau)`) |
-| **Univers principal (zéro biais de survie)** | 10 ETFs US liquides (`SPY`, `QQQ`, `XLK`, `XLF`, `XLE`, `XLV`, `XLI`, `XLP`, `TLT`, `GLD`) + Cash |
-| **Sources de données gratuites** | **Alpaca Markets API** (OHLCV 2016–2026 + News Benzinga), **Tiingo / Stooq** (OHLCV 2010–2016), **FRED API** (VIX, `DGS3MO`, `FEDFUNDS`, `T10Y2Y`, `CPIAUCSL`), **FNSPID** + **`ProsusAI/finbert`** (extension news pré-calculée hors-ligne) |
+| **Environnement (Multi-actifs)** | `PortfolioTradingEnv` custom (`gymnasium.Env`, NumPy `np.float32` / comptabilité de valeur `float64`, exécution `Open[t+1]` + gap overnight, drift exact, frais 10 bps, cash rémunéré au taux sans risque $r_f$, simplexe $\Delta^N$ via `Box(-1, 1)` + `softmax(action / tau)` et bande de non-rebalancement) |
+| **Univers d'actifs (zéro biais de survie)** | **Principal :** 10 ETFs US liquides (`SPY`, `QQQ`, `XLK`, `XLF`, `XLE`, `XLV`, `XLI`, `XLP`, `TLT`, `GLD`) + Cash.<br>**Extension news (Phase 3) :** 10 actions US (`MRK`, `QCOM`, `KO`, `MU`, `MS`, `BIIB`, `PEP`, `ORCL`, `WFC`, `FDX`) + Cash |
+| **Sources de données gratuites (sans clé API)** | **Yahoo Finance** (`yfinance`, prix ajustés Open/Close) + **FRED CSV** (`VIXCLS`, `DGS3MO`, `T10Y2Y`), figés dans des snapshots hors-ligne versionnés `.csv.gz` (`data/snapshot/`), plus **FNSPID** + **`ProsusAI/finbert`** (sentiment journalier pré-calculé hors-ligne dans `data/snapshot/news_daily.csv.gz`) |
 | **Algorithmes & Architectures** | `PPO`, `A2C`, `SAC`, `RecurrentPPO` (`MLP`, `1D-CNN causal dilaté`, `EIIE`, **Hybride `LightGBM` OOF $\to$ `PPO`**, *Gated Multimodal Fusion*) |
-| **Évaluation** | Split chronologique **Train 2010–2018 / Val 2019–2021 / Test 2022–2026** + Walk-Forward + **5 seeds min** + 6 baselines (`VectorBT`/NumPy) |
-| **Métriques (nettes de 10 bps, avec $r_f$)** | Sharpe, Sortino, Calmar, CAGR, Max Drawdown, Volatilité, Turnover, Deflated Sharpe Ratio (`DSR`) |
+| **Évaluation** | Split chronologique **Train 2011–2018 / Val 2019–2021 / Test 2022–2026** + Walk-Forward annuel (2019–2026) + **30 seeds** (Phase 4 ; 5 seeds en Phase 2) + **8 baselines 100 % NumPy** exécutées dans `PortfolioTradingEnv` (Cash, Buy&Hold SPY, 1/N mensuel, 60/40 SPY/TLT, Momentum 12-1 top-3, Risk Parity inverse-vol 60 j, Markowitz min-variance Ledoit-Wolf, Aléatoire moy. 20 seeds) |
+| **Métriques (nettes de 10 bps, avec $r_f$)** | Sharpe, Sortino, Calmar, CAGR, Max Drawdown, Volatilité, Turnover, Deflated Sharpe Ratio (`DSR`), tests de Welch corrigés de Holm |
 
 ---
 
@@ -31,18 +32,26 @@ Projet de groupe en IA : **allocation dynamique de portefeuille boursier par Rei
 ```text
 PPO_MLP_TRADING/
 ├── docs/
-│   ├── cadrage_projet_trading_rl.md          # Fiche de cadrage prête à présenter
-│   └── rapport_deep_research_trading_rl.md   # Deep Research complète + audit
-├── data/                                     # Données locales Parquet (ignorées par git)
+│   ├── cadrage_projet_trading_rl.md          # Fiche de cadrage du projet
+│   ├── rapport_deep_research_trading_rl.md   # Deep Research complète + audit
+│   ├── journal.md                            # Chronologie et décisions techniques
+│   ├── resultats_phase2.md                   # Synthèse Phase 2 (ablations & test 5 seeds)
+│   ├── resultats_phase3.md                   # Synthèse Phase 3 (news FNSPID + FinBERT)
+│   ├── resultats_phase4.md                   # Synthèse Phase 4 (30 seeds & HPO 60 configs)
+│   └── presentation/                         # 18+ diapositives HTML/CSS (notes orateur + export autonome)
+├── data/
+│   └── snapshot/                             # Snapshots hors-ligne versionnés (.csv.gz : market, stocks, news)
 ├── src/
-│   ├── data/                                 # Téléchargement (Alpaca/Tiingo/FRED/FNSPID) & features stationnaires
-│   ├── envs/                                 # Gym-Trading-Env wrapper & PortfolioTradingEnv custom NumPy
+│   ├── data/                                 # Téléchargement Yahoo Finance + FRED CSV, news FinBERT & features causales
+│   ├── envs/                                 # PortfolioTradingEnv custom Gymnasium / NumPy
 │   ├── models/                               # Extracteurs PyTorch/SB3 (MLP, Causal 1D-CNN, EIIE, Gated Fusion) & LightGBM OOF
-│   └── eval/                                 # Métriques (Sharpe/Calmar/DSR), 6 baselines, Walk-Forward
-├── experiments/                              # Scripts d'entraînement & résultats (Exp. 1 à Exp. 6)
-├── notebooks/                                # Notebook de démo/rendu exécutable de bout en bout
-├── .env.example                              # Template des clés API gratuites
-├── requirements.txt                          # Dépendances Python
+│   ├── eval/                                 # Métriques (Sharpe/Calmar/DSR), 8 baselines 100 % NumPy, graphiques
+│   └── train.py                              # Entraînement unifié SB3 (PPO, A2C, SAC, RecurrentPPO)
+├── experiments/                              # Scripts d'expériences (exp2 à exp8, final_test.py, runner.py) & résultats
+├── notebooks/
+│   └── demo_trading_rl.ipynb                 # Notebook de démo/rendu exécutable hors-ligne de bout en bout
+├── tests/                                    # Suite de 34+ tests unitaires pytest (env, métriques, extracteurs, news, HPO)
+├── requirements.txt                          # Dépendances Python exactes
 └── README.md
 ```
 
@@ -50,24 +59,22 @@ PPO_MLP_TRADING/
 
 ## État d'avancement
 
-- [x] Données : 10 ETFs + macro FRED, features causales, snapshot hors-ligne (`src/data/dataset.py`)
-- [x] `PortfolioTradingEnv` + tests (`src/envs/portfolio_env.py`, `tests/`)
-- [x] Métriques (dont DSR), 8 baselines (dont Markowitz Ledoit-Wolf et aléatoire 20 seeds), graphiques (`src/eval/`)
-- [x] **Phase 2 terminée** : Exp. 2 à 6 (hors extension news), évaluation finale sur le test, notebook de démo
-- [ ] Phase 1 (MVP mono-actif `Gym-Trading-Env`), sautée car l'env multi-actifs était prêt
-- [x] **Phase 3 : extension news (FinBERT sur FNSPID), Exp. 6c**, calculée sur le serveur GPU de l'école
-- [x] **Phase 4 : conclusions consolidées** : ablations, test et walk-forward à 30 seeds (Exp. 7), recherche de 60
-  configs d'hyperparamètres (Exp. 8), sur le serveur de l'école
+- [x] Données : 10 ETFs + macro FRED CSV (`VIXCLS`, `DGS3MO`, `T10Y2Y`), features causales, snapshots hors-ligne `.csv.gz` (`src/data/dataset.py`)
+- [x] `PortfolioTradingEnv` + suite de 34+ tests pytest (`src/envs/portfolio_env.py`, `tests/`)
+- [x] Métriques (dont DSR), 8 baselines 100 % NumPy (dont Markowitz Ledoit-Wolf et aléatoire 20 seeds), graphiques (`src/eval/`)
+- [x] **Phase 2 terminée** : Exp. 2 à 6 (récompenses, algos, architectures, hybride LightGBM, robustesse frais & walk-forward), évaluation finale sur le test, notebook de démo
+- [x] **Phase 3 terminée** : extension news (FinBERT sur FNSPID), Exp. 6c (30 seeds + contrôle relâché), calculée sur le serveur GPU de l'école
+- [x] **Phase 4 terminée** : conclusions consolidées à **30 seeds** (ablations Exp. 7 avec correction de Holm, test final et walk-forward 30 seeds) et recherche de 60 configs d'hyperparamètres (Exp. 8), sur le serveur de l'école
 
 **Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md) · [docs/resultats_phase3.md](docs/resultats_phase3.md) (news) · [docs/resultats_phase4.md](docs/resultats_phase4.md) (30 seeds, hyperparamètres) · Chronologie et décisions : [docs/journal.md](docs/journal.md)**
 
 ```bash
-.venv/bin/python -m pytest -q tests                      # 24 tests
+.venv/bin/python -m pytest -q tests                      # 34+ tests pytest
 .venv/bin/python -m experiments.exp2_rewards [--round2]  # Exp. 2 (val)
 .venv/bin/python -m experiments.exp3_algos               # Exp. 3 (val)
 .venv/bin/python -m experiments.exp4_architectures       # Exp. 4 (val)
 .venv/bin/python -m experiments.exp5_hybrid              # Exp. 5 (val)
-.venv/bin/python -m experiments.final_test               # config retenue sur val + test
+.venv/bin/python -m experiments.final_test               # config retenue sur val + test (5 seeds)
 .venv/bin/python -m experiments.exp6_robustness          # Exp. 6 a (frais) + b (walk-forward)
 .venv/bin/python -m experiments.exp6c_news --n-jobs 18   # Exp. 6c news (30 seeds ; --report-only pour les figures)
 .venv/bin/python -m experiments.exp7_seeds --n-jobs 18    # Exp. 7 : ablations Phase 2 à 30 seeds (val)
@@ -75,28 +82,43 @@ PPO_MLP_TRADING/
 .venv/bin/python -m experiments.exp6_robustness --part b --seeds 30 --n-jobs 18 --out exp7_seeds/walkforward
 .venv/bin/python -m experiments.exp8_hpo --n-jobs 18      # Exp. 8 : 60 configs + finale 30 seeds (--report-only)
 ```
-Chaque script lance 5 seeds en parallèle (1 process par run) et écrit `experiments/results/<exp>/`.
+Les scripts de Phase 2 (`exp2` à `exp6`, `final_test`) lancent par défaut 5 seeds en parallèle (1 process par run), et les scripts de Phase 3/4 (`exp6c_news`, `exp7_seeds`, `final_test --seeds 30`, `exp8_hpo`) utilisent **30 seeds** ; tous écrivent dans `experiments/results/<exp>/`.
 Durées indicatives (12 cœurs) : Exp. 2 ≈ 3 min/tour, Exp. 3 et 4 ≈ 13 min (LSTM), Exp. 5 ≈ 1 min, final < 1 min, Exp. 6 ≈ 3 min.
 Exp. 6c (120 runs) ≈ 20 min sur le serveur (quota de 18 CPU). Exp. 7 et 8 se lancent aussi sur le serveur.
 
-Phase 3, préparation des news (une seule fois, sur le serveur GPU ; le résultat `data/snapshot/news_daily.csv.gz`
-est versionné, donc l'Exp. 6c tourne ensuite hors-ligne) :
+Phase 3, préparation des news (une seule fois, sur le serveur GPU avec les paquets optionnels de `requirements.txt` ; le résultat `data/snapshot/news_daily.csv.gz` est versionné, donc l'Exp. 6c tourne ensuite hors-ligne) :
 ```bash
 python -m src.data.news extract All_external.csv nasdaq_exteral_data.csv   # FNSPID (Hugging Face), 29 Go
 LD_LIBRARY_PATH=/lib/x86_64-linux-gnu python -m src.data.news score       # FinBERT sur GPU (< 1 min sur T4)
 python -m src.data.news daily
 ```
 
-## Démarrage rapide
+---
+
+## Démarrage rapide (hors-ligne, sans clé API)
+
+Aucune clé API ni fichier `.env` n'est nécessaire : les snapshots hors-ligne `.csv.gz` (`data/snapshot/`) sont versionnés dans le dépôt.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-# Renseigner vos clés gratuites Alpaca / FRED / Tiingo dans .env
+pytest -q tests
 ```
+
+### Exécuter le notebook hors-ligne
+
+```bash
+jupyter notebook notebooks/demo_trading_rl.ipynb
+```
+*(Ou ouvrir `notebooks/demo_trading_rl.ipynb` dans JupyterLab / VS Code avec le noyau `.venv`, puis cliquer sur **Run All**.)*
+Le notebook lit directement les snapshots `.csv.gz` versionnés dans `data/snapshot/` ainsi que les tableaux/figures consolidés dans `experiments/results/` : il s'exécute **100 % hors-ligne**, sans accès réseau.
+
+---
 
 ## Présentation finale
 
-Sources des 17 diapositives (HTML/CSS, notes orateur incluses) : [`docs/presentation/`](docs/presentation/).
+Les **18+ diapositives** (HTML/CSS, notes orateur incluses) vivent dans [`docs/presentation/`](docs/presentation/) (`deck.json`, `deck.css`, `slides/*.html`).
+
+- **Ouvrir la présentation :** ouvrir le fichier autonome hors-ligne `docs/presentation/presentation_standalone.html` directement dans n'importe quel navigateur (si absent ou après modification d'une slide, le régénérer via `python docs/presentation/build_standalone.py`). Navigation clavier : `←` / `→` / `Espace`, touche `N` pour afficher les notes orateur. On peut également servir le dossier localement avec `python3 -m http.server -d docs/presentation`.
+- **Exporter en PDF :** depuis `presentation_standalone.html` dans Chrome/Edge/Safari, utiliser **Imprimer** (`Cmd+P` / `Ctrl+P`) → **Enregistrer en PDF** (format paysage 16:9, option *Graphiques d'arrière-plan* activée — 1 diapositive par page).
