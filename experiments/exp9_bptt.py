@@ -19,7 +19,6 @@ import json
 import math
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
-from pathlib import Path
 from statistics import NormalDist
 
 import matplotlib
@@ -148,7 +147,6 @@ def run_grid(grid_seeds: int, n_jobs: int, device: str) -> tuple[str, dict]:
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "grid_val.csv", index=False)
 
-    summary = df.groupby("config")[["Sharpe", "CAGR", "Max Drawdown", "Turnover (ann.)"]].agg(["mean", "std"])
     best_name = str(df.groupby("config")["Sharpe"].mean().idxmax())
     best_cfg = GRID[best_name]
     (OUT / "best_config.json").write_text(json.dumps({"name": best_name, "config": best_cfg}, indent=2))
@@ -319,7 +317,6 @@ def report() -> None:
 
         # Tests statistiques : BPTT vs 1/N et vs PPO-MLP BASE
         r_bptt = np.diff(bptt_med) / bptt_med[:-1]
-        ex_bptt = r_bptt - rf_slice
         dsr9 = float(np.mean([deflated_sharpe_ratio(np.diff(v) / v[:-1] - rf_slice, n9, v9) for v in bptt_curves]))
         dsr_tot = float(np.mean([deflated_sharpe_ratio(np.diff(v) / v[:-1] - rf_slice, n_tot, v_tot) for v in bptt_curves]))
 

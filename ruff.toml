@@ -1,0 +1,7 @@
+# Règles par défaut de ruff (pyflakes + erreurs pycodestyle), notebooks exclus.
+# Ignorées : style compact assumé du dépôt (`a = 1; b = 2`, lambdas nommées, variables l/I des formules).
+line-length = 120
+extend-exclude = ["notebooks"]
+
+[lint]
+ignore = ["E702", "E731", "E741"]

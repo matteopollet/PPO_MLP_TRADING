@@ -32,7 +32,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from experiments.best_config import variant
-from experiments.runner import CKPT, RESULTS, _holm, baseline_rows, default_jobs, load_ds, run_configs
+from experiments.runner import CKPT, RESULTS, _holm, default_jobs, load_ds, run_configs
 from src.eval.metrics import compute_metrics, memmel_sharpe_test, politis_romano_sharpe_test
 from src.train import SPLITS, make_env, split_bounds
 

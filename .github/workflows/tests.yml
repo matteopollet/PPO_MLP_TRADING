@@ -17,3 +17,13 @@ jobs:
       - run: pip install "$(grep '^torch==' requirements.lock)" --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.lock
       - run: pytest -q tests
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.8.6
+      - run: ruff check .
