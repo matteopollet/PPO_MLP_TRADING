@@ -2,12 +2,20 @@ import math
 
 import matplotlib
 import numpy as np
+import pytest
 
 matplotlib.use("Agg")
 
 from src.envs.portfolio_env import PortfolioTradingEnv
 from src.eval.baselines import BASELINES, run_policy, run_random_baseline
-from src.eval.metrics import compute_metrics, deflated_sharpe_ratio, drawdown
+from src.eval.metrics import (
+    compute_metrics,
+    deflated_sharpe_ratio,
+    drawdown,
+    memmel_sharpe_test,
+    politis_romano_sharpe_test,
+    probabilistic_sharpe_ratio,
+)
 from src.eval.plots import plot_results, plot_weights
 
 
@@ -90,3 +98,82 @@ def test_random_baseline():
     assert len(o["values"]) == 400 and m["Turnover (daily)"] > 0.1
     m0, _ = run_random_baseline(lambda: _env()[0], n_seeds=3)
     assert m == m0  # seeds fixes -> reproductible
+
+
+def test_dsr_guards():
+    assert math.isnan(deflated_sharpe_ratio(np.zeros(100), 10))
+    assert math.isnan(deflated_sharpe_ratio(np.full(50, 0.001), 5))
+    assert math.isnan(deflated_sharpe_ratio([0.01], 1))
+    assert math.isnan(deflated_sharpe_ratio([], 1))
+    # Distribution à 2 points atteignant la borne de Pearson (radicande <= 0)
+    x = np.array([1.0] * 10 + [0.0] * 90)
+    skew = (((x - x.mean()) / x.std()) ** 3).mean()
+    r_deg = x - x.mean() + (2.0 / skew) * x.std(ddof=1)
+    assert math.isnan(deflated_sharpe_ratio(r_deg, 1))
+    assert math.isnan(probabilistic_sharpe_ratio(r_deg))
+
+
+def test_probabilistic_sharpe_ratio():
+    rng = np.random.default_rng(7)
+    r = rng.normal(0.0015, 0.01, 1000)
+    rf_arr = np.full(1000, 0.0001)
+    # Identité exacte : PSR(ex, rf=0, benchmark_sr=0) == DSR(ex, n_trials=1)
+    assert abs(probabilistic_sharpe_ratio(r, rf=0.0, benchmark_sr=0.0) - deflated_sharpe_ratio(r, 1)) < 1e-12
+    assert abs(probabilistic_sharpe_ratio(r, rf=rf_arr) - probabilistic_sharpe_ratio(r - rf_arr, rf=0.0)) < 1e-12
+    sr_emp = (r - rf_arr).mean() / (r - rf_arr).std(ddof=1)
+    p0 = probabilistic_sharpe_ratio(r, rf=rf_arr, benchmark_sr=0.0)
+    p_eq = probabilistic_sharpe_ratio(r, rf=rf_arr, benchmark_sr=sr_emp)
+    p_hi = probabilistic_sharpe_ratio(r, rf=rf_arr, benchmark_sr=2.0 * sr_emp)
+    assert p0 > 0.95 and abs(p_eq - 0.5) < 1e-12 and p_hi < 0.05
+    assert math.isnan(probabilistic_sharpe_ratio(np.ones(50)))
+
+
+def test_memmel_sharpe_test():
+    rng = np.random.default_rng(11)
+    base = rng.normal(0.0003, 0.01, 1200)
+    same = memmel_sharpe_test(base, base)
+    assert same["delta_sr"] == 0.0 and same["z_stat"] == 0.0 and same["p_value"] == 1.0
+
+    better = base + rng.normal(0.0012, 0.002, 1200)
+    res = memmel_sharpe_test(better, base)
+    rev = memmel_sharpe_test(base, better)
+    assert res["delta_sr"] > 0 and res["z_stat"] > 3.0 and res["p_value"] < 0.01
+    assert abs(res["delta_sr"] + rev["delta_sr"]) < 1e-12
+    assert abs(res["z_stat"] + rev["z_stat"]) < 1e-12
+    assert abs(res["p_value"] - rev["p_value"]) < 1e-12
+
+    # Invariance de z_stat / p_value au facteur periods
+    res_daily = memmel_sharpe_test(better, base, periods=1)
+    assert abs(res["z_stat"] - res_daily["z_stat"]) < 1e-12
+    assert abs(res["p_value"] - res_daily["p_value"]) < 1e-12
+    assert abs(res["delta_sr"] - res_daily["delta_sr"] * math.sqrt(252)) < 1e-12
+
+    # Série constante -> NaN ; longueurs différentes -> ValueError
+    assert math.isnan(memmel_sharpe_test(np.zeros(50), base[:50])["p_value"])
+    with pytest.raises(ValueError):
+        memmel_sharpe_test(base[:100], base[:99])
+
+
+def test_politis_romano_sharpe_test():
+    rng = np.random.default_rng(23)
+    base = rng.normal(0.0003, 0.01, 800)
+    same = politis_romano_sharpe_test(base, base, n_boot=200, avg_block=5.0, seed=0)
+    assert same["delta_sr"] == 0.0 and same["ci_low"] == 0.0 and same["ci_high"] == 0.0 and same["p_value"] == 1.0
+
+    better = base + rng.normal(0.0015, 0.002, 800)
+    r1 = politis_romano_sharpe_test(better, base, n_boot=600, avg_block=8.0, seed=42)
+    r2 = politis_romano_sharpe_test(better, base, n_boot=600, avg_block=8.0, seed=42)
+    assert r1 == r2  # déterministe à seed fixée
+    assert r1["delta_sr"] > 0 and r1["ci_low"] > 0 and r1["p_value"] < 0.01
+
+    noise = rng.normal(0.0003, 0.01, 800)
+    null_res = politis_romano_sharpe_test(noise, base, n_boot=600, avg_block=8.0, seed=42)
+    assert null_res["ci_low"] < 0 < null_res["ci_high"] and null_res["p_value"] > 0.05
+
+    assert math.isnan(politis_romano_sharpe_test(np.zeros(50), base[:50], n_boot=100)["p_value"])
+    with pytest.raises(ValueError):
+        politis_romano_sharpe_test(base[:100], base[:99], n_boot=100)
+    with pytest.raises(ValueError):
+        politis_romano_sharpe_test(base, base, n_boot=0)
+    with pytest.raises(ValueError):
+        politis_romano_sharpe_test(base, base, avg_block=0.0)
