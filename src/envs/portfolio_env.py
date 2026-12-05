@@ -15,6 +15,8 @@ Récompenses (Exp. 2) :
 Toutes : - turnover_penalty * turnover (pénalité en plus des frais réels).
 trade_band : si ||w_cible - w_drift||_1 < trade_band, aucun ordre (bande de non-rebalancement).
 window : l'observation empile les features des `window` derniers jours (pour CNN / EIIE / LSTM).
+truncate : la fin d'épisode est signalée comme une limite de temps (truncated=True, la valeur est bootstrapée)
+  au lieu d'un état terminal. Défaut False = comportement des Phases 1-4.
 """
 import gymnasium as gym
 import numpy as np
@@ -31,7 +33,7 @@ class PortfolioTradingEnv(gym.Env):
 
     def __init__(self, open, close, rf, features, fee=0.001, tau=0.2, reward="log", dd_lambda=0.0,
                  start=0, end=None, random_start=False, episode_len=None, turnover_penalty=0.0,
-                 trade_band=0.0, window=1):
+                 trade_band=0.0, window=1, truncate=False):
         assert reward in ("log", "log_dd", "excess_1n", "diffsr")
         # comptabilité en float64 (valeur exacte sur des milliers de pas), observations en float32
         self.open = np.asarray(open, dtype=np.float64)
@@ -42,6 +44,7 @@ class PortfolioTradingEnv(gym.Env):
         assert self.open.shape == (T, N) and self.rf.shape == (T,) and len(self.features) == T
         self.N, self.fee, self.tau, self.reward_type, self.dd_lambda = N, fee, tau, reward, dd_lambda
         self.turnover_penalty, self.trade_band, self.window = turnover_penalty, trade_band, window
+        self.truncate = truncate
         start = max(start, window - 1)  # il faut `window` jours d'historique
         self.start, self.end = start, T if end is None else end
         self.random_start, self.episode_len = random_start, episode_len
@@ -120,5 +123,5 @@ class PortfolioTradingEnv(gym.Env):
         for k, x in (("t", t1), ("value", v), ("weights", w.copy()), ("turnover", turnover),
                      ("cost", cost), ("reward", r)):
             h[k].append(x)
-        terminated = t1 >= self.last
-        return self._obs(), r, terminated, False, {"value": v, "turnover": turnover, "cost": cost}
+        done = t1 >= self.last
+        return self._obs(), r, done and not self.truncate, done and self.truncate, {"value": v, "turnover": turnover, "cost": cost}
