@@ -293,7 +293,8 @@ def report():
     colors = {"PPO BASE": "tab:blue", "PPO LOOSE": "tab:green", "BPTT-MLP": "tab:purple",
               "Règle tilt signal": "tab:gray"}
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
-    for ax, (split, d) in zip(axes, t.groupby("split")):
+    for ax, split in zip(axes, ("val", "test")):
+        d = t[t.split == split]
         for method, g in d.groupby("méthode"):
             g = g.sort_values("IC")
             ci = 1.96 * g["Sharpe (std)"] / np.sqrt(g["n seeds"])
