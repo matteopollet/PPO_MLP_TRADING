@@ -1,0 +1,13 @@
+hyperparamètre,rho Spearman,p
+learning_rate,-0.601,0.0
+tau,0.35,0.006
+clip_range,-0.35,0.006
+turnover_penalty,0.235,0.071
+width,-0.15,0.253
+timesteps,-0.128,0.329
+n_epochs,-0.117,0.373
+n_steps,-0.108,0.413
+gamma,-0.066,0.616
+trade_band,0.036,0.787
+log_std_init,0.03,0.823
+ent_coef,0.026,0.845
