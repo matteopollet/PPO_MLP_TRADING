@@ -8,6 +8,7 @@ Projet de groupe en IA : **allocation dynamique de portefeuille boursier par Rei
 - **[Journal du projet (chronologie & décisions)](docs/journal.md)**
 - **Résultats détaillés :** [Phase 2 (ablations & test)](docs/resultats_phase2.md) · [Phase 3 (news FinBERT)](docs/resultats_phase3.md) · [Phase 4 (30 seeds & HPO)](docs/resultats_phase4.md) · [Phase 5 exploratoire (diagnostics, BPTT & méta-allocation)](docs/resultats_phase5.md) · [Phase 6 (contrôle positif & dissection)](docs/resultats_phase6.md)
 - **[Fiche soutenance : questions pièges & minutage](docs/qa_soutenance.md)**
+- **[Paper trading quotidien : politique figée « en production », registre & tableau de bord](docs/paper_trading.md)**
 
 ## Modalités de notation & Livrables
 - **Présentation finale (critère principal de la note) :** narration claire de la démarche, justification des choix (env, données, MDP, anti-biais), graphiques lisibles (courbes d'équité, drawdowns, allocations, tableaux multi-seeds vs baselines) et recul critique.
@@ -54,7 +55,7 @@ PPO_MLP_TRADING/
 ├── experiments/                              # Scripts d'expériences (exp2 à exp11, exp_diagnostics, exp_dissection, final_test.py) & résultats
 ├── notebooks/
 │   └── demo_trading_rl.ipynb                 # Notebook de démo/rendu exécutable hors-ligne de bout en bout
-├── tests/                                    # Suite de 61 tests pytest (env, causalité, stats, BPTT, meta-env, signal synthétique, manifestes, non-régression), lancée en CI
+├── tests/                                    # Suite de 67 tests pytest (env, causalité, stats, BPTT, meta-env, signal synthétique, manifestes, non-régression), lancée en CI
 ├── requirements.txt                          # Dépendances Python exactes
 └── README.md
 ```
@@ -64,7 +65,7 @@ PPO_MLP_TRADING/
 ## État d'avancement
 
 - [x] Données : 10 ETFs + macro FRED CSV (`VIXCLS`, `DGS3MO`, `T10Y2Y`), features causales, snapshots hors-ligne `.csv.gz` (`src/data/dataset.py`)
-- [x] `PortfolioTradingEnv` & `MetaPortfolioEnv` + suite de **61 tests** pytest + lint ruff (GitHub Action `.github/workflows/tests.yml`) (`src/envs/`, `tests/`)
+- [x] `PortfolioTradingEnv` & `MetaPortfolioEnv` + suite de **67 tests** pytest + lint ruff (GitHub Action `.github/workflows/tests.yml`) (`src/envs/`, `tests/`)
 - [x] Métriques (dont DSR, PSR, Memmel, Politis–Romano), baselines 100 % NumPy (+ contrôles `1/11` et `Yang et al.`), graphiques (`src/eval/`)
 - [x] **Phase 2 terminée** : Exp. 2 à 6 (récompenses, algos, architectures, hybride LightGBM, robustesse frais & walk-forward), évaluation finale sur le test, notebook de démo
 - [x] **Phase 3 terminée** : extension news (FinBERT sur FNSPID), Exp. 6c (30 seeds + contrôle relâché), calculée sur le serveur GPU de l'école
@@ -75,7 +76,7 @@ PPO_MLP_TRADING/
 **Résultats et lecture critique : [docs/resultats_phase2.md](docs/resultats_phase2.md) · [docs/resultats_phase3.md](docs/resultats_phase3.md) (news) · [docs/resultats_phase4.md](docs/resultats_phase4.md) (30 seeds, HPO) · [docs/resultats_phase5.md](docs/resultats_phase5.md) (diagnostics, BPTT & méta-allocation) · [docs/resultats_phase6.md](docs/resultats_phase6.md) (contrôle positif & dissection) · Chronologie et décisions : [docs/journal.md](docs/journal.md)**
 
 ```bash
-.venv/bin/python -m pytest -q tests                      # 61 tests pytest
+.venv/bin/python -m pytest -q tests                      # 67 tests pytest
 .venv/bin/python -m experiments.exp2_rewards [--round2]  # Exp. 2 (val)
 .venv/bin/python -m experiments.exp3_algos               # Exp. 3 (val)
 .venv/bin/python -m experiments.exp4_architectures       # Exp. 4 (val)
@@ -94,7 +95,7 @@ PPO_MLP_TRADING/
 .venv/bin/python -m experiments.exp_dissection                                   # Dissection post-hoc + règle VIX (checkpoints requis)
 ```
 Les scripts de Phase 2 (`exp2` à `exp6`, `final_test`) lancent par défaut 5 seeds en parallèle (1 process par run), et les scripts de Phase 3/4 (`exp6c_news`, `exp7_seeds`, `final_test --seeds 30`, `exp8_hpo`) utilisent **30 seeds** ; tous écrivent dans `experiments/results/<exp>/`.
-**Traçabilité :** chaque run lancé via `experiments/runner.py` écrit à côté de son checkpoint un manifeste `checkpoints/<exp>/<config>_s<seed>.json` (commit git + état « dirty », date UTC, config résolue, seed, timesteps, SHA-256 des snapshots `data/snapshot/`, versions de Python/torch/SB3/gymnasium/numpy/pandas, machine, métriques par split), et chaque expérience un `experiments/results/<exp>/manifest.json` (commit, configs, seeds, splits, hash des données) : un résultat se rattache ainsi à son code et à ses données exacts.
+**Traçabilité :** chaque run lancé via `experiments/runner.py` écrit à côté de son checkpoint un manifeste `checkpoints/<exp>/<config>_s<seed>.json` (commit git + état « dirty », date UTC, config résolue, seed, timesteps, SHA-256 des snapshots `data/snapshot/`, versions de Python/torch/SB3/gymnasium/numpy/pandas, machine, métriques par split), et chaque expérience un `experiments/results/<exp>/manifest.json` (commit, configs, seeds, splits, hash des données) : un résultat se rattache ainsi à son code et à ses données exacts. Toutes les expériences qui entraînent sont couvertes, y compris celles qui entraînent hors du runner : Exp. 9 (`checkpoints/exp9_bptt/bptt_s<seed>.json`), Exp. 10 (`checkpoints/exp10_meta/meta_ppo_s<seed>.json`), étape BPTT de l'Exp. 11 (`checkpoints/exp11_synthetic_ic/bptt_<ic>_s<seed>.json` + `bptt_manifest.json`) et walk-forward de l'Exp. 6 (`manifest.json` de lancement, aucun checkpoint sauvegardé) ; `--report-only` n'écrit aucun manifeste.
 Durées indicatives (12 cœurs) : Exp. 2 ≈ 3 min/tour, Exp. 3 et 4 ≈ 13 min (LSTM), Exp. 5 ≈ 1 min, final < 1 min, Exp. 6 ≈ 3 min.
 Exp. 6c (120 runs) ≈ 20 min sur le serveur (quota de 18 CPU). Exp. 7 et 8 se lancent aussi sur le serveur.
 

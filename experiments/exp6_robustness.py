@@ -17,6 +17,7 @@ import matplotlib.pyplot as plt
 
 from experiments.best_config import BASE, variant
 from experiments.runner import RESULTS, _init, baseline_rows, default_jobs, eval_kwargs, load_ds, run_configs, summarize
+from src.manifest import write_manifest
 
 FEES = [0.0, 0.0005, 0.001, 0.0025]
 YEARS = range(2019, 2027)
@@ -76,6 +77,8 @@ def _chain(curves):
 def part_b(out, seeds, timesteps, n_jobs):
     cfg = variant(timesteps=timesteps)
     jobs = [(cfg, y, s) for y in YEARS for s in range(seeds)]
+    write_manifest(RESULTS / out / "manifest.json", exp=str(out), part="b_walkforward", config=cfg, seeds=list(range(seeds)),
+                   years=list(YEARS), train_start=TRAIN_START, n_jobs=n_jobs)
     with ProcessPoolExecutor(n_jobs, mp_context=get_context("spawn"), initializer=_init) as pool:
         results = list(pool.map(_wf_job, *zip(*jobs)))
     periods = [(f"{y}-01-01", f"{y}-12-31") for y in YEARS]

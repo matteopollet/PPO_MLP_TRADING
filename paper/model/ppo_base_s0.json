@@ -1,0 +1,66 @@
+{
+  "git_sha": "9c9e8b9e4cae5d9a50a92c55fb599acea389f82b",
+  "git_dirty": true,
+  "timestamp_utc": "2026-12-05T16:47:40+00:00",
+  "hostname": "MacBook-Pro.local",
+  "python": "3.12.14",
+  "versions": {
+    "torch": "2.15.0",
+    "stable-baselines3": "2.9.2",
+    "sb3-contrib": "2.9.2",
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "data_sha256": {
+    "market.csv.gz": "114e42a021d775c2740df1f91f9a00c0c04d66fefd3bed2ba17660174f72ceb8",
+    "market_large50.csv.gz": "6f17f77dc5c50045312aecaddb7ed56b0ba19cc6de45193713dcee287e8ea769",
+    "market_stocks.csv.gz": "4a51a6d07cb46977a678166c03746de09afbeefdd67cd488274d59a72daddb6f",
+    "news_daily.csv.gz": "c08072aa28364c6fdebbf1881dd47663413cd64efeb87719c04ac1d0f18c42b0"
+  },
+  "exp": "paper_trading",
+  "config_name": "PPO-MLP (config retenue)",
+  "seed": 0,
+  "config": {
+    "algo": "PPO",
+    "timesteps": 200000,
+    "env_kwargs": {
+      "reward": "log",
+      "tau": 2.0,
+      "trade_band": 0.2,
+      "turnover_penalty": 0.005
+    },
+    "policy_kwargs": {
+      "net_arch": [
+        64,
+        64
+      ],
+      "log_std_init": -1.0
+    }
+  },
+  "timesteps": 200000,
+  "metrics": {
+    "val": {
+      "CAGR": 0.20206283293034533,
+      "Volatility": 0.1655372030149473,
+      "Sharpe": 1.1446564368215655,
+      "Sortino": 1.581518741960658,
+      "Max Drawdown": -0.26722108577601167,
+      "Calmar": 0.7561635053744117,
+      "Final value": 1.736926766043938,
+      "Turnover (daily)": 0.0017630456502126404,
+      "Turnover (ann.)": 0.4442875038535854
+    },
+    "test": {
+      "CAGR": 0.10734929825335748,
+      "Volatility": 0.11867153916509364,
+      "Sharpe": 0.570932943270196,
+      "Sortino": 0.8177116021341234,
+      "Max Drawdown": -0.15304106560211672,
+      "Calmar": 0.7014411317054546,
+      "Final value": 1.6462760452425997,
+      "Turnover (daily)": 0.0028142728928610187,
+      "Turnover (ann.)": 0.7091967690009767
+    }
+  }
+}

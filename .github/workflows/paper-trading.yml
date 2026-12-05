@@ -1,0 +1,47 @@
+name: paper-trading
+
+# Pas quotidien de paper trading après la clôture US (22:30 UTC = 17:30 New York en hiver, 18:30 en été).
+# L'état (registre, statut, tableau de bord) vit sur la branche paper-trading-data, jamais sur main.
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-trading
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      # torch CPU à la version du lock (évite ~2 Go de CUDA) ; le reste en versions exactes depuis requirements.lock
+      - run: pip install "$(grep '^torch==' requirements.lock)" --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.lock
+      - name: Restaurer l'état (branche paper-trading-data, créée orpheline au premier run)
+        run: |
+          if git fetch --depth=1 origin paper-trading-data; then
+            git worktree add -B paper-trading-data state FETCH_HEAD
+          else
+            git worktree add --orphan -b paper-trading-data state
+          fi
+      # code de sortie 2 si données périmées / NaN : le job échoue (notification GitHub), le statut est quand même publié
+      - name: Pas quotidien
+        run: python -m experiments.paper_trading --state-dir state --backfill 2026-01-01
+      - name: Publier registre et tableau de bord
+        if: always()
+        working-directory: state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ledger.csv status.json dashboard.html
+          git commit -qm "Paper trading: run $(date -u +%F)" || exit 0
+          git push origin HEAD:refs/heads/paper-trading-data

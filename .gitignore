@@ -34,3 +34,10 @@ env/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+
+# Paper trading : la politique figée est versionnée, pas les données téléchargées
+!/paper/model/*.zip
+/paper/data/
+/paper/ledger.csv
+/paper/status.json
+/paper/dashboard.html
