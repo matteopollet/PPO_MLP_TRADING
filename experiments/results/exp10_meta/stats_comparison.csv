@@ -1,0 +1,11 @@
+split,comparaison,Sharpe_Meta,Sharpe_ref,delta_Sharpe,p_Welch,p_MannWhitney,Memmel_z,Memmel_p,PSR_moy,IC95_bas,IC95_haut
+val,Meta-PPO (5 stratégies) vs 1/5 stratégies (statique),1.0907,1.2595,-0.1688,0.0,,-0.877,0.3805,0.9645,,
+val,Meta-PPO (5 stratégies) vs Yang et al. (2020) 63j,1.0907,0.5681,0.5226,0.0,,1.5518,0.1207,0.9645,,
+val,Meta-PPO (5 stratégies) vs 1/N mensuel,1.0907,1.1832,-0.0925,0.0,,-0.2391,0.8111,0.9645,,
+val,Meta-PPO (5 stratégies) vs Momentum 12-1 top-3,1.0907,1.0606,0.0301,0.1301,,0.3462,0.7292,0.9645,,
+val,Meta-PPO (5 stratégies) vs PPO-MLP BASE,1.0907,1.1963,-0.1055,0.0,0.0003,-0.2798,0.7796,0.9645,-0.1445,-0.0667
+test,Meta-PPO (5 stratégies) vs 1/5 stratégies (statique),0.572,0.4837,0.0883,0.0,,0.6472,0.5175,0.8938,,
+test,Meta-PPO (5 stratégies) vs Yang et al. (2020) 63j,0.572,-0.0321,0.6041,0.0,,1.8588,0.0631,0.8938,,
+test,Meta-PPO (5 stratégies) vs 1/N mensuel,0.572,0.5265,0.0455,0.001,,0.2896,0.7721,0.8938,,
+test,Meta-PPO (5 stratégies) vs Momentum 12-1 top-3,0.572,0.5666,0.0054,0.6673,,0.0895,0.9287,0.8938,,
+test,Meta-PPO (5 stratégies) vs PPO-MLP BASE,0.572,0.5419,0.03,0.0309,0.0156,0.2202,0.8258,0.8938,0.0047,0.0558
