@@ -1,0 +1,9 @@
+split,méthode,"IC seuil (gain vs 1/N passe > 0, interp.)",plus petit IC battant 1/N (Memmel-Holm < 5 %),plus petit IC exploité vs IC=0 (Memmel-Holm < 5 %)
+test,BPTT-MLP,0.46709062598811013,,
+test,PPO BASE,,,
+test,PPO LOOSE,,,0.2
+test,Règle tilt signal,0.09181082063141946,0.2,0.01
+val,BPTT-MLP,,0.5,0.5
+val,PPO BASE,,,
+val,PPO LOOSE,,,0.2
+val,Règle tilt signal,0.05471965857306447,0.3,0.01
