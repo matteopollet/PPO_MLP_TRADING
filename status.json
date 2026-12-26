@@ -1,8 +1,8 @@
 {
-  "run_utc": "2026-12-25T02:41:19+00:00",
-  "asof": "2026-12-24",
+  "run_utc": "2026-12-26T02:29:06+00:00",
+  "asof": "2026-12-25",
   "data_last_date": "2026-12-24",
-  "status": "ok",
-  "rows_added": 1,
-  "message": "1 barre(s) traitée(s), dernière : 2026-12-24"
+  "status": "no_new_bar",
+  "rows_added": 0,
+  "message": "0 barre(s) traitée(s), dernière : 2026-12-24"
 }
