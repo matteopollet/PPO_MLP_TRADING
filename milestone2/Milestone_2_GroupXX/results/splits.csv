@@ -1,0 +1,4 @@
+split,début,fin,jours,rôle
+train,2011-03-29,2018-12-31,1953,apprentissage PPO
+val,2019-01-02,2021-12-31,757,choix des hyperparamètres / config
+test,2022-01-03,2026-12-01,1233,évaluation finale unique
